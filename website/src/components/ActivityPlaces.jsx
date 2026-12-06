@@ -2,21 +2,6 @@ import { Link } from "react-router-dom";
 
 import { itemImages } from "../utils/media";
 
-export const PlaceChips = ({ places, value, onChange, tone = "" }) => {
-  if (!places.length) return null;
-  const chip = (key, label) => (
-    <button key={key} type="button" className={`chip${tone ? ` ${tone}` : ""}${value === key ? " is-on" : ""}`} onClick={() => onChange(key)}>
-      {label}
-    </button>
-  );
-  return (
-    <>
-      {chip("All", "All")}
-      {places.map((place) => chip(place.key, place.label))}
-    </>
-  );
-};
-
 export const ActivityRail = ({ rows, label }) => {
   if (!rows.length) return null;
   return (

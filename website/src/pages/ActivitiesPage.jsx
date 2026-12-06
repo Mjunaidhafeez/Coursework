@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 
 import { useSearchParams } from "react-router-dom";
 
-import { PlaceChips } from "../components/ActivityPlaces";
 import PhotoLightbox from "../components/PhotoLightbox";
 import { useSite } from "../context/SiteContext";
 import { activitiesForPlace, activityFrames } from "../utils/media";
@@ -15,9 +14,8 @@ const ActivitiesPage = () => {
   const rows = site.activities || [];
   const [params] = useSearchParams();
   const semesters = useMemo(() => ["All", ...new Set(rows.map((item) => item.semester).filter(Boolean))], [rows]);
-  const placeOptions = site.activity_places || [];
+  const place = params.get("place") || "All";
   const [semester, setSemester] = useState("All");
-  const [place, setPlace] = useState(params.get("place") || "All");
   const [frameIndex, setFrameIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [photo, setPhoto] = useState(null);
@@ -58,7 +56,7 @@ const ActivitiesPage = () => {
           <div key={frame?.key || "empty"} className="reel-photo is-blank" />
         )}
         <div className="reel-top">
-          <div className="reel-filters">
+          {semesters.length > 1 ? (
             <div className="album-row">
               {semesters.map((name) => (
                 <button key={name} type="button" className={semester === name ? "chip is-on" : "chip"} onClick={() => setSemester(name)}>
@@ -66,10 +64,7 @@ const ActivitiesPage = () => {
                 </button>
               ))}
             </div>
-            <div className="album-row">
-              <PlaceChips places={placeOptions} value={place} onChange={setPlace} />
-            </div>
-          </div>
+          ) : null}
           <p className="reel-count">{frames.length ? `${frameIndex + 1} / ${frames.length}` : page.title || "Activities"}</p>
         </div>
         {frame ? (

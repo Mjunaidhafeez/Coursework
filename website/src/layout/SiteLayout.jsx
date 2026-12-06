@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { useSite } from "../context/SiteContext";
 
@@ -22,6 +22,36 @@ const NewsTicker = ({ items }) => {
 
 const PRIMARY_PATHS = ["/", "/about", "/programs", "/admissions", "/teachers", "/students", "/activities", "/gallery", "/contact"];
 
+const ActivityMenu = ({ item, places, onNavigate }) => {
+  const { pathname, search } = useLocation();
+  const current = new URLSearchParams(search).get("place") || "";
+  const onPage = pathname === "/activities";
+  return (
+    <div className="site-more site-activities">
+      <NavLink to="/activities" onClick={onNavigate}>
+        {item.label}
+      </NavLink>
+      {places.length ? (
+        <div className="site-more-menu">
+          <Link className={`chip${onPage && !current ? " is-on" : ""}`} to="/activities" onClick={onNavigate}>
+            All
+          </Link>
+          {places.map((place) => (
+            <Link
+              key={place.key}
+              className={`chip${onPage && current === place.key ? " is-on" : ""}`}
+              to={`/activities?place=${encodeURIComponent(place.key)}`}
+              onClick={onNavigate}
+            >
+              {place.label}
+            </Link>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
 const SiteLayout = () => {
   const { site, loading } = useSite();
   const [open, setOpen] = useState(false);
@@ -29,6 +59,9 @@ const SiteLayout = () => {
   const primary = nav.filter((item) => PRIMARY_PATHS.includes(item.path));
   const more = nav.filter((item) => !PRIMARY_PATHS.includes(item.path));
   const news = site.page_flags?.announcements === false ? [] : (site.announcements || []).slice(0, 8);
+  const flags = site.page_flags || {};
+  const activityPlaces = (site.activity_places || []).filter((place) => flags[place.key] !== false);
+  const closeNav = () => setOpen(false);
 
   return (
     <div className="site-shell">
@@ -45,7 +78,7 @@ const SiteLayout = () => {
       </div>
       <header className="site-header">
         <div className="site-wrap site-header-inner">
-          <Link to="/" className="site-brand" onClick={() => setOpen(false)}>
+          <Link to="/" className="site-brand" onClick={closeNav}>
             {site.logo_url ? <img src={site.logo_url} alt={site.site_name} /> : <span className="brand-mark">{(site.site_name || "U").slice(0, 1)}</span>}
             <span>
               <strong>{site.site_name}</strong>
@@ -57,16 +90,20 @@ const SiteLayout = () => {
           </button>
           <nav className={`site-nav ${open ? "is-open" : ""}`}>
             {primary.map((item) => (
-              <NavLink key={item.path} to={item.path} end={item.path === "/"} onClick={() => setOpen(false)}>
-                {item.label}
-              </NavLink>
+              item.path === "/activities" ? (
+                <ActivityMenu key={item.path} item={item} places={activityPlaces} onNavigate={closeNav} />
+              ) : (
+                <NavLink key={item.path} to={item.path} end={item.path === "/"} onClick={closeNav}>
+                  {item.label}
+                </NavLink>
+              )
             ))}
             {more.length ? (
               <div className="site-more">
                 <span>More</span>
                 <div className="site-more-menu">
                   {more.map((item) => (
-                    <NavLink key={item.path} to={item.path} onClick={() => setOpen(false)}>
+                    <NavLink key={item.path} to={item.path} onClick={closeNav}>
                       {item.label}
                     </NavLink>
                   ))}

@@ -72,6 +72,20 @@ a { color: var(--site-primary); }
 }
 .site-more-menu a { display: block; padding: 8px 10px; border-radius: 6px; }
 .site-more:hover .site-more-menu, .site-more:focus-within .site-more-menu { display: block; }
+.site-activities .site-more-menu {
+  left: 0;
+  right: auto;
+  min-width: 280px;
+  max-width: min(460px, 78vw);
+  display: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #fffdf8;
+  border-color: #e2d3b0;
+}
+.site-activities:hover .site-more-menu, .site-activities:focus-within .site-more-menu { display: flex; }
+.site-activities .site-more-menu a.chip { display: inline-flex; color: var(--site-primary); text-decoration: none; }
+.site-activities .site-more-menu a.chip.is-on { background: var(--site-primary); color: var(--site-accent); border-color: var(--site-primary); }
 .site-login {
   background: var(--site-accent);
   color: #1b1404 !important;
@@ -329,9 +343,6 @@ a { color: var(--site-primary); }
 .album-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 20px; }
 .chip { border: 1px solid #e2d3b0; background: #fffdf8; padding: 7px 14px; border-radius: 999px; cursor: pointer; font-family: "Source Sans 3", Arial, sans-serif; font-weight: 700; color: var(--site-primary); }
 .chip.is-on { background: var(--site-primary); color: var(--site-accent); border-color: var(--site-primary); }
-.chip.on-hero { background: rgba(255, 255, 255, 0.14); color: #fff; border-color: rgba(255, 255, 255, 0.4); }
-.chip.on-hero.is-on { background: var(--site-accent); color: #1b1404; border-color: var(--site-accent); }
-.hero-places { margin-top: 22px; }
 .activity-rail { padding-top: 28px; }
 .rail-row { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; }
 .rail-card {
@@ -567,7 +578,6 @@ a { color: var(--site-primary); }
   align-items: flex-start;
   padding: 18px 22px 0;
 }
-.reel-filters { display: grid; gap: 8px; }
 .reel-top .album-row { margin: 0; }
 .reel-count { margin: 0; font-family: "Source Sans 3", Arial, sans-serif; letter-spacing: 0.08em; color: var(--site-accent); }
 .reel-copy {
@@ -626,4 +636,5 @@ a { color: var(--site-primary); }
   .stage-live { right: 16px; left: 16px; bottom: 78px; }
   .site-topbar-inner { flex-direction: column; }
   .site-more-menu { position: static; display: grid; box-shadow: none; background: transparent; padding: 0; }
+  .site-activities .site-more-menu { display: flex; background: transparent; border: 0; padding: 0; max-width: none; }
 }
