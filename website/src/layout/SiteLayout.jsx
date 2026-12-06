@@ -88,7 +88,9 @@ const SiteLayout = () => {
           <button className="site-menu-btn" type="button" onClick={() => setOpen((v) => !v)} aria-label="Menu">
             {open ? "Close" : "Menu"}
           </button>
-          <nav className={`site-nav ${open ? "is-open" : ""}`}>
+        </div>
+        <div className={`site-nav-strip ${open ? "is-open" : ""}`}>
+          <nav className="site-wrap site-nav">
             {primary.map((item) => (
               item.path === "/activities" ? (
                 <ActivityMenu key={item.path} item={item} places={activityPlaces} onNavigate={closeNav} />
@@ -122,7 +124,7 @@ const SiteLayout = () => {
       <main className="site-main">{loading ? <div className="site-wrap site-loading">Loading…</div> : <Outlet />}</main>
       <footer className="site-footer">
         <div className="site-wrap site-footer-grid">
-          <div>
+          <div className="site-footer-brand">
             <strong>{site.site_name}</strong>
             <p>{site.footer_text}</p>
           </div>
@@ -135,13 +137,16 @@ const SiteLayout = () => {
           <div>
             <strong>Explore</strong>
             <div className="site-socials">
-              {nav.slice(0, 6).map((item) => (
+              {nav.map((item) => (
                 <Link key={item.path} to={item.path}>
                   {item.label}
                 </Link>
               ))}
             </div>
           </div>
+        </div>
+        <div className="site-footer-bar">
+          <div className="site-wrap">{site.site_name}</div>
         </div>
       </footer>
     </div>
