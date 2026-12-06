@@ -94,27 +94,56 @@ a { color: var(--site-primary); }
 .site-socials a { color: #d7deea; text-decoration: none; }
 .site-hero, .page-banner {
   background:
-    linear-gradient(120deg, rgba(8, 24, 46, 0.94) 0%, rgba(12, 35, 64, 0.82) 55%, rgba(156, 47, 69, 0.55) 100%),
-    var(--site-primary);
+    radial-gradient(520px 320px at 88% 18%, rgba(226, 176, 74, 0.35), transparent 70%),
+    linear-gradient(125deg, #07182e 0%, #123056 46%, #6e2436 100%);
   color: white;
-  padding: 92px 0 84px;
+  padding: 72px 0 96px;
   background-size: cover;
   background-position: center;
   position: relative;
+  overflow: hidden;
 }
-.site-hero::after, .page-banner::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 18px;
-  background: linear-gradient(90deg, var(--site-accent), transparent 42%);
+.page-banner { padding: 86px 0 78px; }
+.hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 32px; align-items: center; }
+.hero-collage { display: grid; grid-template-columns: 1.25fr 0.85fr; grid-template-rows: 168px 168px; gap: 12px; }
+.hero-collage img { width: 100%; height: 168px; object-fit: cover; border-radius: 18px; border: 3px solid rgba(226, 176, 74, 0.75); box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28); }
+.hero-collage img:first-child { grid-row: 1 / span 2; height: 100%; }
+.hero-panel {
+  min-height: 320px;
+  border-radius: 24px;
+  padding: 28px;
+  display: grid;
+  align-content: end;
+  background:
+    linear-gradient(160deg, rgba(226, 176, 74, 0.95), rgba(156, 47, 69, 0.92));
+  color: #1b1404;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
 }
-.stat-strip { background: var(--site-primary); color: #fff; }
-.stat-strip-inner { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 26px 0; text-align: center; }
-.stat-strip strong { display: block; font-size: 2rem; color: var(--site-accent); }
-.stat-strip span { font-family: "Source Sans 3", Arial, sans-serif; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; color: #d7deea; }
+.hero-panel p { margin: 0; letter-spacing: 0.14em; text-transform: uppercase; font-family: "Source Sans 3", Arial, sans-serif; font-size: 0.78rem; font-weight: 700; }
+.hero-panel strong { font-size: 4rem; line-height: 1; }
+.hero-panel span { font-family: "Source Sans 3", Arial, sans-serif; }
+.stat-strip { background: transparent; margin-top: -48px; position: relative; z-index: 2; }
+.stat-strip-inner {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 0;
+  text-align: center;
+}
+.stat-strip-inner > div {
+  background: #fffdf8;
+  border-radius: 16px;
+  padding: 18px 10px;
+  border-top: 4px solid var(--site-accent);
+  box-shadow: 0 16px 32px rgba(12, 35, 64, 0.12);
+}
+.stat-strip-inner > div:nth-child(2) { border-top-color: var(--site-secondary); }
+.stat-strip-inner > div:nth-child(3) { border-top-color: var(--site-primary); }
+.stat-strip strong { display: block; font-size: 2rem; color: var(--site-primary); }
+.stat-strip span { font-family: "Source Sans 3", Arial, sans-serif; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--site-muted); }
+.card-grid .card:nth-child(3n + 1) { background: #fffdf8; }
+.card-grid .card:nth-child(3n + 2) { background: #fff6e4; border-top-color: var(--site-secondary); }
+.card-grid .card:nth-child(3n) { background: #f4f7fb; border-top-color: var(--site-primary); }
 .site-hero h1, .page-banner h1 { font-size: clamp(2.1rem, 5vw, 3.6rem); margin: 8px 0 14px; max-width: 16ch; line-height: 1.08; }
 .lead { font-size: 1.14rem; line-height: 1.65; max-width: 62ch; }
 .eyebrow { text-transform: uppercase; letter-spacing: 0.14em; font-family: Arial, sans-serif; font-size: 0.74rem; color: var(--site-accent); }
@@ -481,7 +510,9 @@ a { color: var(--site-primary); }
     flex-direction: column; align-items: flex-start;
   }
   .site-nav.is-open { display: flex; }
-  .site-footer-grid, .vc-teaser, .vc-page, .contact-grid, .result-card, .stat-strip-inner { grid-template-columns: 1fr; }
+  .site-footer-grid, .vc-teaser, .vc-page, .contact-grid, .result-card, .hero-grid, .stat-strip-inner { grid-template-columns: 1fr; }
+  .hero-collage { grid-template-columns: 1fr 1fr; grid-template-rows: 140px; }
+  .hero-collage img:first-child { grid-row: auto; height: 140px; }
   .story, .story.is-feature { grid-template-columns: 1fr; min-height: 0; }
   .story-stage, .story-stage img, .story-stage.is-empty,
   .story.is-feature .story-stage, .story.is-feature .story-stage img { min-height: 280px; height: 46vh; }

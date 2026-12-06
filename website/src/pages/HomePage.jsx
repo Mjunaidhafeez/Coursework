@@ -17,6 +17,10 @@ const HomePage = () => {
   const flags = site.page_flags || {};
   const counts = site.counts || {};
   const [photo, setPhoto] = useState(null);
+  const collage = [
+    ...photos.map((item) => item.image_url),
+    ...latestActivities.flatMap((item) => itemImages(item).slice(0, 1)),
+  ].filter(Boolean).slice(0, 3);
 
   return (
     <div>
@@ -28,27 +32,42 @@ const HomePage = () => {
             : undefined
         }
       >
-        <div className="site-wrap">
-          <p className="eyebrow">{site.tagline}</p>
-          <h1>{home.hero_title || site.site_name}</h1>
-          <p className="lead">{home.hero_subtitle}</p>
-          <div className="hero-actions">
-            {flags.admissions !== false ? (
-              <Link className="btn-primary" to="/admissions">
-                Admissions
-              </Link>
-            ) : null}
-            {flags.programs !== false ? (
-              <Link className="btn-ghost" to="/programs">
-                Explore programmes
-              </Link>
-            ) : null}
-            {site.show_login_button ? (
-              <a className="btn-ghost" href={site.login_path || "/login"}>
-                {site.login_label || "Login"}
-              </a>
-            ) : null}
+        <div className="site-wrap hero-grid">
+          <div>
+            <p className="eyebrow">{site.tagline}</p>
+            <h1>{home.hero_title || site.site_name}</h1>
+            <p className="lead">{home.hero_subtitle}</p>
+            <div className="hero-actions">
+              {flags.admissions !== false ? (
+                <Link className="btn-primary" to="/admissions">
+                  Admissions
+                </Link>
+              ) : null}
+              {flags.programs !== false ? (
+                <Link className="btn-ghost" to="/programs">
+                  Explore programmes
+                </Link>
+              ) : null}
+              {site.show_login_button ? (
+                <a className="btn-ghost" href={site.login_path || "/login"}>
+                  {site.login_label || "Login"}
+                </a>
+              ) : null}
+            </div>
           </div>
+          {collage.length ? (
+            <div className="hero-collage">
+              {collage.map((url) => (
+                <img key={url} src={url} alt="" />
+              ))}
+            </div>
+          ) : (
+            <div className="hero-panel">
+              <p>Campus today</p>
+              <strong>{counts.students || "MBA"}</strong>
+              <span>{counts.students ? "students learning here" : site.site_name}</span>
+            </div>
+          )}
         </div>
       </section>
       {counts.students || counts.faculty || counts.programmes ? (
