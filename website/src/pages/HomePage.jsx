@@ -5,7 +5,7 @@ import { PlaceChips } from "../components/ActivityPlaces";
 import PhotoLightbox from "../components/PhotoLightbox";
 import PhotoStage from "../components/PhotoStage";
 import { useSite } from "../context/SiteContext";
-import { activitiesForPlace, activityPhotoSlides, campusPhotoUrls, itemImages, usedPlaces } from "../utils/media";
+import { activitiesForPlace, activityPhotoSlides, campusPhotoUrls, itemImages } from "../utils/media";
 
 const HomePage = () => {
   const { site } = useSite();
@@ -19,7 +19,7 @@ const HomePage = () => {
   const [photo, setPhoto] = useState(null);
   const [place, setPlace] = useState("All");
   const activityRows = flags.activities === false ? [] : site.activities || [];
-  const placeOptions = useMemo(() => usedPlaces(activityRows, site.activity_places || []), [activityRows, site.activity_places]);
+  const placeOptions = site.activity_places || [];
   const activitySlides = useMemo(
     () => activityPhotoSlides(activitiesForPlace(activityRows, place)),
     [activityRows, place]
@@ -28,7 +28,7 @@ const HomePage = () => {
     () => campusPhotoUrls(site, home.background_url).map((url) => ({ url })),
     [site, home.background_url]
   );
-  const backdrop = activitySlides.length ? activitySlides : campusSlides;
+  const backdrop = activitySlides.length ? activitySlides : place === "All" ? campusSlides : [];
 
   return (
     <div>
@@ -58,6 +58,7 @@ const HomePage = () => {
           <div className="album-row hero-places">
             <PlaceChips places={placeOptions} value={place} onChange={setPlace} tone="on-hero" />
           </div>
+          {place !== "All" && !activitySlides.length ? <p className="lead">No activities in this section yet.</p> : null}
         </div>
       </section>
       {counts.students || counts.faculty || counts.programmes ? (
@@ -117,7 +118,7 @@ const HomePage = () => {
           <div className="people-grid">
             {faculty.map((item) => (
               <article key={item.id} className="person-card">
-                {item.photo_url ? <img src={item.photo_url} alt={item.name} /> : <div className="person-fallback">{item.name.slice(0, 1)}</div>}
+                {item.photo_url ? <img src={item.photo_url} alt={item.name} /> : <div className="person-fallback">{(item.name || "?").trim().slice(0, 1) || "?"}</div>}
                 <h3>{item.name}</h3>
                 <p className="meta">{item.designation}</p>
                 <p>{item.degrees}</p>
@@ -132,7 +133,7 @@ const HomePage = () => {
           <div>
             <p className="eyebrow">{vc.role}</p>
             <h2>{vc.title}</h2>
-            <p>{vc.body.slice(0, 240)}…</p>
+            <p>{vc.body.length > 240 ? `${vc.body.slice(0, 240)}…` : vc.body}</p>
             <Link to="/vc">Read the full message</Link>
           </div>
         </section>

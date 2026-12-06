@@ -5,7 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import { PlaceChips } from "../components/ActivityPlaces";
 import PhotoLightbox from "../components/PhotoLightbox";
 import { useSite } from "../context/SiteContext";
-import { activitiesForPlace, activityFrames, usedPlaces } from "../utils/media";
+import { activitiesForPlace, activityFrames } from "../utils/media";
 
 const SLIDE_MS = 4200;
 
@@ -15,7 +15,7 @@ const ActivitiesPage = () => {
   const rows = site.activities || [];
   const [params] = useSearchParams();
   const semesters = useMemo(() => ["All", ...new Set(rows.map((item) => item.semester).filter(Boolean))], [rows]);
-  const placeOptions = useMemo(() => usedPlaces(rows, site.activity_places || []), [rows, site.activity_places]);
+  const placeOptions = site.activity_places || [];
   const [semester, setSemester] = useState("All");
   const [place, setPlace] = useState(params.get("place") || "All");
   const [frameIndex, setFrameIndex] = useState(0);
@@ -58,13 +58,17 @@ const ActivitiesPage = () => {
           <div key={frame?.key || "empty"} className="reel-photo is-blank" />
         )}
         <div className="reel-top">
-          <div className="album-row">
-            {semesters.map((name) => (
-              <button key={name} type="button" className={semester === name ? "chip is-on" : "chip"} onClick={() => setSemester(name)}>
-                {name === "All" ? "All posts" : name}
-              </button>
-            ))}
-            <PlaceChips places={placeOptions} value={place} onChange={setPlace} />
+          <div className="reel-filters">
+            <div className="album-row">
+              {semesters.map((name) => (
+                <button key={name} type="button" className={semester === name ? "chip is-on" : "chip"} onClick={() => setSemester(name)}>
+                  {name === "All" ? "All posts" : name}
+                </button>
+              ))}
+            </div>
+            <div className="album-row">
+              <PlaceChips places={placeOptions} value={place} onChange={setPlace} />
+            </div>
           </div>
           <p className="reel-count">{frames.length ? `${frameIndex + 1} / ${frames.length}` : page.title || "Activities"}</p>
         </div>

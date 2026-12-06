@@ -10,17 +10,22 @@ const ContactPage = () => {
   const [form, setForm] = useState({ name: "", email: "", phone: "", subject: "", message: "" });
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
 
   const submit = async (event) => {
     event.preventDefault();
+    if (sending) return;
     setStatus("");
     setError("");
+    setSending(true);
     try {
       const { data } = await api.post("/website/contact/", form);
       setStatus(data.detail || "Sent.");
       setForm({ name: "", email: "", phone: "", subject: "", message: "" });
     } catch (err) {
       setError(err?.response?.data?.detail || "Could not send the enquiry.");
+    } finally {
+      setSending(false);
     }
   };
 
@@ -34,7 +39,7 @@ const ContactPage = () => {
           <input placeholder="Phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
           <input placeholder="Subject" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} />
           <textarea required rows={5} placeholder="Your enquiry" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
-          <button className="btn-primary" type="submit">Send enquiry</button>
+          <button className="btn-primary" type="submit" disabled={sending}>{sending ? "Sending…" : "Send enquiry"}</button>
           {status ? <p className="form-ok">{status}</p> : null}
           {error ? <p className="form-err">{error}</p> : null}
         </form>

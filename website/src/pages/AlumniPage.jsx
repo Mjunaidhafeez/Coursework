@@ -11,7 +11,7 @@ const AlumniPage = () => {
         <div className="people-grid">
           {(site.alumni || []).map((item) => (
             <article key={item.id} className="person-card">
-              {item.photo_url ? <img src={item.photo_url} alt={item.name} /> : <div className="person-fallback">{item.name.slice(0, 1)}</div>}
+              {item.photo_url ? <img src={item.photo_url} alt={item.name} /> : <div className="person-fallback">{(item.name || "?").trim().slice(0, 1) || "?"}</div>}
               <h3>{item.name}</h3>
               <p className="meta">{[item.program, item.batch].filter(Boolean).join(" · ")}</p>
               {item.current_role ? <p className="degrees">{item.current_role}</p> : null}

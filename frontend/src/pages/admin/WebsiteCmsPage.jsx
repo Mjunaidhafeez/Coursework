@@ -52,6 +52,37 @@ const ColorField = ({ label, value, fallback, onChange }) => (
   </Stack>
 );
 
+const blankRow = (fields) => Object.fromEntries(fields.map((field) => [field.key, ""]));
+
+const PairEditor = ({ rows, fields, onChange, addLabel }) => {
+  const list = Array.isArray(rows) ? rows : [];
+  const update = (index, key, value) => onChange(list.map((row, i) => (i === index ? { ...row, [key]: value } : row)));
+  return (
+    <Stack spacing={0.7}>
+      {list.map((row, index) => (
+        <Stack key={index} direction={{ xs: "column", sm: "row" }} spacing={0.6} alignItems={{ sm: "center" }}>
+          {fields.map((field) => (
+            <TextField
+              key={field.key}
+              size="small"
+              label={field.label}
+              value={row[field.key] || ""}
+              onChange={(e) => update(index, field.key, e.target.value)}
+              fullWidth
+            />
+          ))}
+          <Button color="error" onClick={() => onChange(list.filter((_, i) => i !== index))}>
+            Remove
+          </Button>
+        </Stack>
+      ))}
+      <Button size="small" onClick={() => onChange([...list, blankRow(fields)])} sx={{ alignSelf: "flex-start" }}>
+        {addLabel}
+      </Button>
+    </Stack>
+  );
+};
+
 const Panel = ({ title, hint, children }) => (
   <Paper variant="outlined" sx={{ p: 1.4, borderColor: "#e2e8f0", borderRadius: 2 }}>
     {title ? <Typography sx={{ fontWeight: 800, mb: 0.4 }}>{title}</Typography> : null}
@@ -73,7 +104,7 @@ const PublishedList = ({ rows, titleOf, imageOf, onRemove, onEdit, onToggle }) =
       <TextField size="small" label={`Search ${rows.length}`} value={query} onChange={(e) => setQuery(e.target.value)} />
       {!visible.length ? <Typography color="text.secondary">{rows.length ? "No matches." : "Nothing published yet."}</Typography> : null}
       {visible.map((item) => (
-        <Stack key={item.id} direction="row" spacing={1} alignItems="center" sx={{ p: 1, border: "1px solid #e2e8f0", borderRadius: 1.5 }}>
+        <Stack key={item.id} direction="row" spacing={1} alignItems="center" useFlexGap flexWrap="wrap" sx={{ p: 1, border: "1px solid #e2e8f0", borderRadius: 1.5 }}>
           {imageOf?.(item) ? (
             <Box component="img" src={imageOf(item)} alt="" sx={{ width: 52, height: 52, objectFit: "cover", borderRadius: 1 }} />
           ) : null}
@@ -230,7 +261,14 @@ const WebsiteCmsPage = () => {
     }
   };
 
+  const requireText = (value, message) => {
+    if (String(value || "").trim()) return true;
+    notify(message, "error");
+    return false;
+  };
+
   const removeRow = async (endpoint, id) => {
+    if (!window.confirm("Remove this from the website? This cannot be undone.")) return;
     try {
       await api.delete(`${endpoint}${id}/`);
       await load();
@@ -335,9 +373,6 @@ const WebsiteCmsPage = () => {
     try {
       const { data } = await api.patch(ENDPOINTS.websiteSettings, form);
       setForm(data);
-      if (activity.title.trim() && activity.body.trim()) await publishActivity();
-      else if (photo.image_url) await publishGallery();
-      else if (announcement.title.trim() && announcement.body.trim()) await publishAnnouncement();
       notify("Website saved");
     } catch (err) {
       notify(extractApiErrorMessage(err), "error");
@@ -357,6 +392,7 @@ const WebsiteCmsPage = () => {
   };
 
   const sendReply = async (id) => {
+    if (!requireText(reply[id], "Write a reply before sending")) return;
     try {
       await api.post(`${ENDPOINTS.websiteInquiries}${id}/reply/`, { body: reply[id] || "" });
       notify("Reply emailed and saved in Messages");
@@ -484,13 +520,42 @@ const WebsiteCmsPage = () => {
                     size="small"
                     multiline
                     minRows={2}
-                    label={item.key === "home" ? "Hero subtitle" : "Intro / body"}
-                    value={page.hero_subtitle || page.intro || page.mission || page.body || ""}
-                    onChange={(e) => {
-                      const key = item.key === "home" ? "hero_subtitle" : item.key === "about" ? "mission" : item.key === "vc" ? "body" : "intro";
-                      setPage(item.key, key, e.target.value);
-                    }}
+                    label={item.key === "home" ? "Hero subtitle" : item.key === "about" ? "Mission" : item.key === "vc" ? "Message" : "Intro"}
+                    value={page[item.key === "home" ? "hero_subtitle" : item.key === "about" ? "mission" : item.key === "vc" ? "body" : "intro"] || ""}
+                    onChange={(e) => setPage(item.key, item.key === "home" ? "hero_subtitle" : item.key === "about" ? "mission" : item.key === "vc" ? "body" : "intro", e.target.value)}
                   />
+                  {item.key === "home" ? (
+                    <PairEditor rows={page.highlights} fields={[{ key: "title", label: "Highlight" }, { key: "text", label: "Text" }]} onChange={(rows) => setPage(item.key, "highlights", rows)} addLabel="Add highlight" />
+                  ) : null}
+                  {item.key === "about" ? (
+                    <TextField size="small" multiline minRows={3} label="History" value={page.history || ""} onChange={(e) => setPage(item.key, "history", e.target.value)} />
+                  ) : null}
+                  {item.key === "vc" ? (
+                    <Stack spacing={1}>
+                      <TextField size="small" label="Name" value={page.name || ""} onChange={(e) => setPage(item.key, "name", e.target.value)} />
+                      <TextField size="small" label="Role" value={page.role || ""} onChange={(e) => setPage(item.key, "role", e.target.value)} />
+                      <CmsMediaField
+                        urls={page.photo_url ? [page.photo_url] : []}
+                        onUrls={(urls) => setPage(item.key, "photo_url", urls[0] || "")}
+                        multiple={false}
+                        label="Upload portrait"
+                        busy={busy === "upload"}
+                        onPick={(files) => pickFiles(files, (urls) => setPage(item.key, "photo_url", urls[0] || ""))}
+                      />
+                    </Stack>
+                  ) : null}
+                  {item.key === "programs" ? (
+                    <PairEditor rows={page.items} fields={[{ key: "name", label: "Programme" }, { key: "summary", label: "Summary" }]} onChange={(rows) => setPage(item.key, "items", rows)} addLabel="Add programme" />
+                  ) : null}
+                  {item.key === "admissions" ? (
+                    <Stack spacing={1}>
+                      <PairEditor rows={page.steps} fields={[{ key: "title", label: "Step" }, { key: "text", label: "Detail" }]} onChange={(rows) => setPage(item.key, "steps", rows)} addLabel="Add step" />
+                      <TextField size="small" multiline minRows={2} label="Requirements" value={page.requirements || ""} onChange={(e) => setPage(item.key, "requirements", e.target.value)} />
+                    </Stack>
+                  ) : null}
+                  {["campus", "scholarships", "why"].includes(item.key) ? (
+                    <PairEditor rows={page.items} fields={[{ key: "title", label: "Title" }, { key: "text", label: "Text" }]} onChange={(rows) => setPage(item.key, "items", rows)} addLabel="Add card" />
+                  ) : null}
                 </Panel>
               );
             })}
@@ -514,7 +579,7 @@ const WebsiteCmsPage = () => {
                 onPick={(files) => pickFiles(files, (urls) => setTeacher((prev) => ({ ...prev, photo_url: urls[0] || "" })))}
               />
               <Stack direction="row" spacing={1}>
-                <Button variant="contained" disabled={Boolean(busy)} onClick={() => createRow(ENDPOINTS.websiteTeachers, teacher, () => setTeacher(emptyTeacher), teacher.id ? "Faculty updated" : "Published on the website")} sx={{ alignSelf: "flex-start" }}>
+                <Button variant="contained" disabled={Boolean(busy)} onClick={() => { if (!requireText(teacher.name, "Faculty name is required")) return; createRow(ENDPOINTS.websiteTeachers, teacher, () => setTeacher(emptyTeacher), teacher.id ? "Faculty updated" : "Published on the website"); }} sx={{ alignSelf: "flex-start" }}>
                   {teacher.id ? "Update faculty" : "Add faculty"}
                 </Button>
                 {teacher.id ? <Button onClick={() => setTeacher(emptyTeacher)}>Cancel</Button> : null}
@@ -550,7 +615,7 @@ const WebsiteCmsPage = () => {
                 onPick={(files) => pickFiles(files, (urls) => setAlumnus((prev) => ({ ...prev, photo_url: urls[0] || "" })))}
               />
               <Stack direction="row" spacing={1}>
-                <Button variant="contained" disabled={Boolean(busy)} onClick={() => createRow(ENDPOINTS.websiteAlumni, alumnus, () => setAlumnus(emptyAlumni), alumnus.id ? "Alumnus updated" : "Published on the website")} sx={{ alignSelf: "flex-start" }}>
+                <Button variant="contained" disabled={Boolean(busy)} onClick={() => { if (!requireText(alumnus.name, "Alumnus name is required")) return; createRow(ENDPOINTS.websiteAlumni, alumnus, () => setAlumnus(emptyAlumni), alumnus.id ? "Alumnus updated" : "Published on the website"); }} sx={{ alignSelf: "flex-start" }}>
                   {alumnus.id ? "Update alumnus" : "Add alumnus"}
                 </Button>
                 {alumnus.id ? <Button onClick={() => setAlumnus(emptyAlumni)}>Cancel</Button> : null}
@@ -589,7 +654,7 @@ const WebsiteCmsPage = () => {
                 onPick={(files) => pickFiles(files, (urls) => setResult((prev) => ({ ...prev, photo_url: urls[0] || "" })))}
               />
               <Stack direction="row" spacing={1}>
-                <Button variant="contained" disabled={Boolean(busy)} onClick={() => createRow(ENDPOINTS.websiteResults, result, () => setResult(emptyResult), result.id ? "Result updated" : "Published on the website")} sx={{ alignSelf: "flex-start" }}>
+                <Button variant="contained" disabled={Boolean(busy)} onClick={() => { if (!requireText(result.student_name, "Student name is required") || !requireText(result.roll_no, "Roll number is required")) return; createRow(ENDPOINTS.websiteResults, result, () => setResult(emptyResult), result.id ? "Result updated" : "Published on the website"); }} sx={{ alignSelf: "flex-start" }}>
                   {result.id ? "Update result" : "Add result"}
                 </Button>
                 {result.id ? <Button onClick={() => setResult(emptyResult)}>Cancel</Button> : null}
@@ -628,7 +693,7 @@ const WebsiteCmsPage = () => {
                 onPick={(files) => pickFiles(files, (urls) => setStudent((prev) => ({ ...prev, photo_url: urls[0] || "" })))}
               />
               <Stack direction="row" spacing={1}>
-                <Button variant="contained" disabled={Boolean(busy)} onClick={() => createRow(ENDPOINTS.websiteStudents, student, () => setStudent(emptyStudent), student.id ? "Student updated" : "Published on the website")} sx={{ alignSelf: "flex-start" }}>
+                <Button variant="contained" disabled={Boolean(busy)} onClick={() => { if (!requireText(student.name, "Student name is required")) return; createRow(ENDPOINTS.websiteStudents, student, () => setStudent(emptyStudent), student.id ? "Student updated" : "Published on the website"); }} sx={{ alignSelf: "flex-start" }}>
                   {student.id ? "Update student" : "Add student"}
                 </Button>
                 {student.id ? <Button onClick={() => setStudent(emptyStudent)}>Cancel</Button> : null}

@@ -35,10 +35,11 @@ const TeachersPage = () => {
           onChange={(key, value) => setFilters((prev) => ({ ...prev, [key]: value }))}
           onReset={() => setFilters(emptyFilters)}
         />
+        {!visible.length ? <p className="empty-note">No faculty match these filters.</p> : null}
         <div className="people-grid">
           {visible.map((item) => (
             <article key={item.id} className="person-card">
-              {item.photo_url ? <img src={item.photo_url} alt={item.name} /> : <div className="person-fallback">{item.name.slice(0, 1)}</div>}
+              {item.photo_url ? <img src={item.photo_url} alt={item.name} /> : <div className="person-fallback">{(item.name || "?").trim().slice(0, 1) || "?"}</div>}
               <h3>{item.name}</h3>
               <p className="meta">{[item.designation, item.department].filter(Boolean).join(" · ")}</p>
               {item.subjects?.length ? <p className="degrees">{item.subjects.join(" · ")}</p> : null}

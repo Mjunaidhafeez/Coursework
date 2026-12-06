@@ -57,6 +57,7 @@ const StudentsPage = () => {
           onChange={(key, value) => setFilters((prev) => ({ ...prev, [key]: value }))}
           onReset={() => setFilters(emptyFilters)}
         />
+        {!visible.length ? <p className="empty-note">No students match these filters.</p> : null}
         <div className="people-grid people-grid-compact">
           {pagedStudents.map((item) => (
             <CompactPersonRow
