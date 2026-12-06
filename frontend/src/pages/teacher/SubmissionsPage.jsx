@@ -1340,61 +1340,111 @@ const SubmissionsPage = () => {
     });
     return map;
   }, [courses]);
-  const approvalSheet = useMemo(() => {
-    const headers = ["Sr #", "Name", "Roll no", "Date/time", "Status", "Late", "Marks", "Max marks", "Topic"];
-    const entries = displayRows.map((item) => {
-      const coursework = courseworkById[String(item.coursework)];
-      const courseId = String(coursework?.course || "");
-      const course = courses.find((row) => String(row.id) === courseId);
-      const submittedAt = getDisplayedSubmittedAt(item);
-      const submissionId = getPrimarySubmissionId(item);
-      const feedbackRow = feedbackBySubmission[String(submissionId)] || {};
-      const marks = feedbackRow.marks ?? item.obtained_marks;
-      return {
-        cells: [
-          item.student_name || "-",
-          item.student_roll_no || "-",
-          submittedAt ? formatDate(submittedAt) : "-",
-          STATUS_CHIP[getStudentStatus(item)]?.label || "Waiting",
-          item.is_late ? "Late" : "On time",
-          formatMarks(marks),
-          formatMarks(coursework?.max_marks),
-          item.topic || "-",
-        ],
-        detail: {
-          semester: course?.semester_name || (course?.semester_number ? `Semester ${course.semester_number}` : "-"),
-          course: courseNameById[courseId] || "-",
-          teacher: courseTeacherById[courseId] || "-",
-          type: typeFilterOptions.find((option) => option.value === normalizeCourseworkType(coursework?.coursework_type))?.label || coursework?.coursework_type || "-",
-        },
-      };
-    });
+  const approvalReportHeaders = ["Sr #", "Roll no", "Name", "Topic", "Status", "Obtained/Total", "Date/time"];
+  const approvalReportColumns = [
+    { width: "42px" },
+    { width: "150px" },
+    { width: "170px" },
+    { wrap: true },
+    { width: "130px" },
+    { width: "110px" },
+    { width: "160px" },
+  ];
+  const reportDetailFor = (item) => {
+    const coursework = courseworkById[String(item.coursework)];
+    const courseId = String(coursework?.course || "");
+    const course = courses.find((row) => String(row.id) === courseId);
     return {
-      headers,
-      entries,
-      filePrefix: `${isAdminApprovalsView ? "admin" : "teacher"}-approvals-${viewMode === "closed" ? "closed" : "open"}`,
+      semester: course?.semester_name || (course?.semester_number ? `Semester ${course.semester_number}` : "-"),
+      course: courseNameById[courseId] || "-",
+      teacher: courseTeacherById[courseId] || "-",
+      type: typeFilterOptions.find((option) => option.value === normalizeCourseworkType(coursework?.coursework_type))?.label || coursework?.coursework_type || "-",
+      mode: SUBMISSION_TYPE_OPTIONS.find((option) => option.value === coursework?.submission_type)?.label || coursework?.submission_type || "-",
+      due: coursework?.deadline ? formatDate(coursework.deadline) : "No due date",
     };
-  }, [
-    displayRows,
-    courseworkById,
-    courses,
-    courseNameById,
-    courseTeacherById,
-    feedbackBySubmission,
-    typeFilterOptions,
-    viewMode,
-    isAdminApprovalsView,
-  ]);
+  };
+  const reportCellsFor = (person, lead) => {
+    const coursework = courseworkById[String(person.coursework || lead?.coursework)];
+    const submissionId = getPrimarySubmissionId(person);
+    const feedbackRow = feedbackBySubmission[String(submissionId)] || {};
+    const marks = feedbackRow.marks ?? person.obtained_marks;
+    const submittedAt = getDisplayedSubmittedAt(person) || getDisplayedSubmittedAt(lead);
+    const topic = String(person.topic || "").trim() || String(lead?.topic || "").trim() || "-";
+    return [
+      person.student_roll_no || "-",
+      person.student_name || "-",
+      topic,
+      STATUS_CHIP[getStudentStatus(person)]?.label || "Waiting",
+      `${formatMarks(marks)}/${formatMarks(coursework?.max_marks)}`,
+      submittedAt ? formatDate(submittedAt) : "-",
+    ];
+  };
+  const buildApprovalReport = (sourceRows) => {
+    const seen = new Set();
+    const takePeople = (people, lead) => people.flatMap((person) => {
+      const key = `${person.coursework || lead?.coursework}-${person.student}`;
+      if (!person.student || seen.has(key)) return [];
+      seen.add(key);
+      return [person];
+    });
+    const groupBlocks = [];
+    const individualPeople = [];
+    const details = [];
+    sourceRows.forEach((item) => {
+      const members = getExpandableMemberRows(item, groupsById);
+      const isGroup = Boolean(item.group) && members.length > 0;
+      if (!isGroup) return;
+      const people = takePeople([item, ...members].sort(compareByRollNo), item);
+      if (!people.length) return;
+      details.push(reportDetailFor(item));
+      const topic = String(item.topic || "").trim() || "-";
+      groupBlocks.push({
+        sortRoll: people[0]?.student_roll_no || "",
+        label: `Group: ${item.group_name || "Group"} · Members: ${people.length} · Topic: ${topic}`,
+        rows: people.map((person) => reportCellsFor(person, item)),
+      });
+    });
+    sourceRows.forEach((item) => {
+      if (item.group && getExpandableMemberRows(item, groupsById).length > 0) return;
+      const people = takePeople([item], item);
+      if (!people.length) return;
+      details.push(reportDetailFor(item));
+      individualPeople.push(...people.map((person) => ({ person, lead: item })));
+    });
+    groupBlocks.sort((a, b) => compareByRollNo(
+      { student_roll_no: a.sortRoll },
+      { student_roll_no: b.sortRoll }
+    ));
+    individualPeople.sort((a, b) => compareByRollNo(a.person, b.person));
+    let serial = 0;
+    const numberRows = (cells) => {
+      serial += 1;
+      return [serial, ...cells];
+    };
+    const groups = groupBlocks.map((block) => ({
+      label: block.label,
+      rows: block.rows.map(numberRows),
+    }));
+    if (individualPeople.length) {
+      groups.push({
+        label: groupBlocks.length ? "Individual" : "",
+        rows: individualPeople.map(({ person, lead }) => numberRows(reportCellsFor(person, lead))),
+      });
+    }
+    return { groups, details };
+  };
   const exportApprovals = (kind, onlySelected = false) => {
-    const entries = onlySelected
-      ? approvalSheet.entries.filter((_, idx) => selectedSubmissionIds[getRowSelectKey(displayRows[idx], idx)])
-      : approvalSheet.entries;
-    if (!entries.length) {
+    const sourceRows = onlySelected
+      ? displayRows.filter((row, idx) => selectedSubmissionIds[getRowSelectKey(row, idx)])
+      : displayRows;
+    const report = buildApprovalReport(sourceRows);
+    const rowCount = report.groups.reduce((sum, group) => sum + group.rows.length, 0);
+    if (!rowCount) {
       notify(onlySelected ? "Select rows to export" : "Nothing to export in this view", "warning");
       return;
     }
     const headingValue = (key) => {
-      const values = [...new Set(entries.map((entry) => entry.detail[key]).filter((value) => value && value !== "-"))];
+      const values = [...new Set(report.details.map((detail) => detail[key]).filter((value) => value && value !== "-"))];
       return values.length ? values.join(", ") : "-";
     };
     const subtitle = [
@@ -1402,15 +1452,18 @@ const SubmissionsPage = () => {
       `Course: ${headingValue("course")}`,
       `Teacher: ${headingValue("teacher")}`,
       `Type: ${headingValue("type")}`,
+      `Mode: ${headingValue("mode")}`,
+      `Due: ${headingValue("due")}`,
       onlySelected ? "Selected only" : "",
     ].filter(Boolean).join(" · ");
     exportTable({
       kind,
-      filePrefix: onlySelected ? `${approvalSheet.filePrefix}-selected` : approvalSheet.filePrefix,
+      filePrefix: `${isAdminApprovalsView ? "admin" : "teacher"}-approvals-${viewMode === "closed" ? "closed" : "open"}${onlySelected ? "-selected" : ""}`,
       title: "Assessment Approvals",
       subtitle,
-      headers: approvalSheet.headers,
-      rows: entries.map((entry, idx) => [idx + 1, ...entry.cells]),
+      headers: approvalReportHeaders,
+      groups: report.groups,
+      columns: approvalReportColumns,
     });
   };
   const selectedRows = useMemo(

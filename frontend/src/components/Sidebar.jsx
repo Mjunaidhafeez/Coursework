@@ -35,7 +35,7 @@ const getIcon = (key, label) => {
 const Sidebar = ({ role, onNavigate }) => {
   const { settings, isModuleOn, labelFor } = usePortalSettings();
   const items = visibleNavItems(role, isModuleOn, labelFor);
-  const brand = settings.sidebar_title || settings.app_name || "Portal";
+  const brand = settings.university_name || "University";
 
   return (
     <Box

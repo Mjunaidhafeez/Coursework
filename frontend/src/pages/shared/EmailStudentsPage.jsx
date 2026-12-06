@@ -47,7 +47,6 @@ const EMAIL_FILE_TYPES = new Set(EMAIL_FILE_ACCEPT.split(","));
 
 const TEMPLATE_STORAGE_KEY = "mba-email-template";
 const DEFAULT_HEADER_TOP = "Superior University Lahore";
-const DEFAULT_HEADER_TITLE = "MBA Coursework Portal";
 
 const formatFileSize = (bytes) => {
   if (bytes < 1024) return `${bytes} B`;
@@ -55,8 +54,8 @@ const formatFileSize = (bytes) => {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
-const defaultFooter = (senderName) => (
-  `This is a coursework notice from ${DEFAULT_HEADER_TITLE}.\nReply to this email to contact ${senderName || "the sender"}.\nhttps://mba.pythonanywhere.com`
+const defaultFooter = (senderName, portalName) => (
+  `This is a coursework notice from ${portalName || "the university"}.\nReply to this email to contact ${senderName || "the sender"}.\nhttps://mba.pythonanywhere.com`
 );
 
 const readStoredTemplate = () => {
@@ -104,7 +103,7 @@ const EmailStudentsPage = () => {
   });
   const [files, setFiles] = useState([]);
   const [headerTop, setHeaderTop] = useState(DEFAULT_HEADER_TOP);
-  const [headerTitle, setHeaderTitle] = useState(DEFAULT_HEADER_TITLE);
+  const [headerTitle, setHeaderTitle] = useState("");
   const [footer, setFooter] = useState(() => defaultFooter(user?.full_name || user?.username || ""));
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
@@ -135,9 +134,10 @@ const EmailStudentsPage = () => {
       if (!templateLoadedRef.current) {
         const stored = readStoredTemplate();
         const apiTemplate = data.template || {};
-        setHeaderTop(stored?.headerTop || apiTemplate.header_top || portal.university_name || DEFAULT_HEADER_TOP);
-        setHeaderTitle(stored?.headerTitle || apiTemplate.header_title || portal.app_name || DEFAULT_HEADER_TITLE);
-        setFooter(stored?.footer || apiTemplate.footer || defaultFooter(data.sender?.name || ""));
+        const portalName = portal.university_name || DEFAULT_HEADER_TOP;
+        setHeaderTop(stored?.headerTop || apiTemplate.header_top || portalName);
+        setHeaderTitle(stored?.headerTitle || apiTemplate.header_title || portalName);
+        setFooter(stored?.footer || apiTemplate.footer || defaultFooter(data.sender?.name || "", portalName));
         templateLoadedRef.current = true;
       }
     } finally {

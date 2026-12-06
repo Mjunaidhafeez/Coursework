@@ -14,48 +14,72 @@ export const downloadTextFile = (fileName, content, mimeType) => {
   URL.revokeObjectURL(url);
 };
 
-export const downloadCsvFile = ({ filePrefix, title, subtitle, headers, rows }) => {
+const htmlSafe = (value) => String(value ?? "")
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;");
+
+const tableSections = ({ rows, groups }) => (
+  groups?.length ? groups : [{ label: "", rows: rows || [] }]
+);
+
+export const downloadCsvFile = ({ filePrefix, title, subtitle, headers, rows, groups }) => {
   const lines = [];
   if (title) lines.push(csvSafe(title));
   if (subtitle) lines.push(csvSafe(subtitle));
   if (title || subtitle) lines.push("");
   lines.push(headers.map(csvSafe).join(","));
-  rows.forEach((row) => lines.push(row.map(csvSafe).join(",")));
+  tableSections({ rows, groups }).forEach((section) => {
+    if (section.label) lines.push(csvSafe(section.label));
+    (section.rows || []).forEach((row) => lines.push(row.map(csvSafe).join(",")));
+  });
   downloadTextFile(`${fileSafe(filePrefix)}.csv`, lines.join("\n"), "text/csv;charset=utf-8");
 };
 
-export const exportTable = ({ kind, filePrefix, title, subtitle, headers, rows }) => {
+export const exportTable = ({ kind, filePrefix, title, subtitle, headers, rows, groups, columns }) => {
   if (kind === "pdf") {
-    printTablePdf({ title, subtitle, headers, rows });
+    printTablePdf({ title, subtitle, headers, rows, groups, columns });
     return;
   }
-  downloadCsvFile({ filePrefix, title, subtitle, headers, rows });
+  downloadCsvFile({ filePrefix, title, subtitle, headers, rows, groups });
 };
 
-export const printTablePdf = ({ title, headers, rows, subtitle }) => {
-  const headerRow = headers.map((header) => `<th>${header}</th>`).join("");
-  const bodyRows = rows
-    .map((row) => `<tr>${row.map((cell) => `<td>${String(cell ?? "-")}</td>`).join("")}</tr>`)
-    .join("");
+export const printTablePdf = ({ title, headers, rows, subtitle, groups, columns }) => {
+  const headerRow = headers.map((header, index) => `<th class="${columns?.[index]?.wrap ? "wrap" : ""}">${htmlSafe(header)}</th>`).join("");
+  const colgroup = columns?.length
+    ? `<colgroup>${columns.map((column) => `<col style="${column?.width ? `width:${column.width}` : ""}">`).join("")}</colgroup>`
+    : "";
+  const bodyRows = tableSections({ rows, groups }).map((section) => {
+    const banner = section.label
+      ? `<tr class="group"><td colspan="${headers.length}">${htmlSafe(section.label)}</td></tr>`
+      : "";
+    const body = (section.rows || []).map((row) => (
+      `<tr>${row.map((cell, index) => `<td class="${columns?.[index]?.wrap ? "wrap" : ""}">${htmlSafe(cell ?? "-")}</td>`).join("")}</tr>`
+    )).join("");
+    return banner + body;
+  }).join("");
   const pop = window.open("", "_blank", "width=1200,height=820");
   if (!pop) return;
   pop.document.write(`
     <html>
       <head>
-        <title>${title || "Export"}</title>
+        <title>${htmlSafe(title || "Export")}</title>
         <style>
           body { font-family: Arial, sans-serif; padding: 14px; }
           h2 { margin: 0 0 8px; }
-          .meta { margin: 0 0 12px; color: #334155; font-size: 12px; }
-          table { width: 100%; border-collapse: collapse; font-size: 12px; }
-          th, td { border: 1px solid #cbd5e1; padding: 6px; text-align: left; vertical-align: top; white-space: pre-line; }
+          .meta { margin: 0 0 12px; color: #334155; font-size: 13px; }
+          table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: auto; }
+          th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; white-space: nowrap; }
+          th.wrap, td.wrap { white-space: normal; }
           th { background: #eff6ff; }
+          tr.group td { background: #e2e8f0; font-weight: 700; white-space: normal; }
         </style>
       </head>
       <body>
-        ${title ? `<h2>${title}</h2>` : ""}
-        ${subtitle ? `<p class="meta">${subtitle}</p>` : ""}
+        ${title ? `<h2>${htmlSafe(title)}</h2>` : ""}
+        ${subtitle ? `<p class="meta">${htmlSafe(subtitle)}</p>` : ""}
         <table>
+          ${colgroup}
           <thead><tr>${headerRow}</tr></thead>
           <tbody>${bodyRows}</tbody>
         </table>

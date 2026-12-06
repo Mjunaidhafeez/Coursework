@@ -6,13 +6,13 @@ import { ENDPOINTS } from "../api/endpoints";
 const PortalSettingsContext = createContext(null);
 
 const FALLBACK = {
-  app_name: "MBA Coursework Portal",
+  app_name: "",
   university_name: "Superior University Lahore",
-  tagline: "Student Assessment Tracking",
-  login_subtitle: "Sign in to manage coursework, submissions, and results.",
+  tagline: "",
+  login_subtitle: "",
   footer_text: "Developed by : Junaid Hafeez (SVL) MBA NON Business 2025-2027",
   sidebar_title: "",
-  admin_header: "Student Assessment Submission Portal",
+  admin_header: "",
   teacher_header: "Teacher Dashboard",
   student_header: "Student Dashboard",
   login_button_text: "Sign in",
@@ -94,11 +94,7 @@ export const PortalSettingsProvider = ({ children }) => {
     return settings.labels?.[groupKey]?.[key] || fallback;
   };
 
-  const headerFor = (role) => {
-    if (role === "teacher") return settings.teacher_header;
-    if (role === "student") return settings.student_header;
-    return settings.admin_header;
-  };
+  const headerFor = () => settings.university_name || "University";
 
   const value = useMemo(
     () => ({ settings, loading, refresh, apply, isModuleOn, labelFor, headerFor }),

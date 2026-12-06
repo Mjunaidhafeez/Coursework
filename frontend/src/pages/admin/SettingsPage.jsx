@@ -127,17 +127,12 @@ const SettingsPage = () => {
 
         <CommsSection icon={<VisibilityOutlinedIcon />} title="Brand & login" subtitle="Name, headers, login copy, logo, background" accent={COMMS.ink}>
           <Stack direction={{ xs: "column", md: "row" }} spacing={1.1}>
-            <TextField size="small" fullWidth label="Application name" value={form.app_name || ""} onChange={(e) => setField("app_name", e.target.value)} helperText="Sidebar and email" />
-            <TextField size="small" fullWidth label="University / institute" value={form.university_name || ""} onChange={(e) => setField("university_name", e.target.value)} />
+            <TextField size="small" fullWidth label="Application name" value={form.app_name || ""} onChange={(e) => setField("app_name", e.target.value)} helperText="Used in email only" />
+            <TextField size="small" fullWidth label="University / institute" value={form.university_name || ""} onChange={(e) => setField("university_name", e.target.value)} helperText="Login, browser tab, top bar, and sidebar" />
           </Stack>
           <TextField size="small" fullWidth label="Login button" value={form.login_button_text || ""} onChange={(e) => setField("login_button_text", e.target.value)} sx={{ mt: 1.1 }} />
           <TextField size="small" fullWidth label="Login footer / credit line" value={form.footer_text || ""} onChange={(e) => setField("footer_text", e.target.value)} sx={{ mt: 1.1 }} />
-          <TextField size="small" fullWidth label="Sidebar brand (optional)" value={form.sidebar_title || ""} onChange={(e) => setField("sidebar_title", e.target.value)} helperText="Empty = application name" sx={{ mt: 1.1 }} />
-          <Stack direction={{ xs: "column", md: "row" }} spacing={1.1} sx={{ mt: 1.1 }}>
-            <TextField size="small" fullWidth label="Admin top title" value={form.admin_header || ""} onChange={(e) => setField("admin_header", e.target.value)} />
-            <TextField size="small" fullWidth label="Teacher top title" value={form.teacher_header || ""} onChange={(e) => setField("teacher_header", e.target.value)} />
-            <TextField size="small" fullWidth label="Student top title" value={form.student_header || ""} onChange={(e) => setField("student_header", e.target.value)} />
-          </Stack>
+          <TextField size="small" fullWidth label="Sidebar brand (optional)" value={form.sidebar_title || ""} onChange={(e) => setField("sidebar_title", e.target.value)} helperText="Leave empty to use the university name" sx={{ mt: 1.1 }} />
           <Stack direction={{ xs: "column", md: "row" }} spacing={1.1} sx={{ mt: 1.2 }}>
             <Box sx={{ flex: 1 }}>
               <Typography sx={{ fontWeight: 700, fontSize: 13, mb: 0.6, color: COMMS.ink }}>Logo</Typography>
