@@ -23,7 +23,7 @@ const AnnouncementDetailPage = () => {
       {photos[0] ? <img src={photos[0]} alt="" className="detail-media" /> : null}
       <p className="letter">{item.body}</p>
       {photos.length > 1 ? (
-        <div className="activity-photos">
+        <div className="gallery-grid">
           {photos.slice(1).map((url) => (
             <img key={url} src={url} alt="" />
           ))}

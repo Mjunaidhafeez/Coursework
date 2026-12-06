@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
-import CampusStory from "../components/CampusStory";
 import PhotoLightbox from "../components/PhotoLightbox";
+import PhotoStage from "../components/PhotoStage";
 import { useSite } from "../context/SiteContext";
-import { itemImages } from "../utils/media";
+import { campusPhotoUrls, itemImages } from "../utils/media";
 
 const HomePage = () => {
   const { site } = useSite();
@@ -12,62 +12,37 @@ const HomePage = () => {
   const latest = (site.announcements || []).slice(0, 3);
   const photos = (site.gallery || []).slice(0, 8);
   const faculty = (site.teachers || []).slice(0, 4);
-  const latestActivities = (site.activities || []).slice(0, 3);
   const vc = site.pages?.vc || {};
   const flags = site.page_flags || {};
   const counts = site.counts || {};
   const [photo, setPhoto] = useState(null);
-  const collage = [
-    ...photos.map((item) => item.image_url),
-    ...latestActivities.flatMap((item) => itemImages(item).slice(0, 1)),
-  ].filter(Boolean).slice(0, 3);
+  const backdrop = useMemo(() => campusPhotoUrls(site, home.background_url), [site, home.background_url]);
 
   return (
     <div>
-      <section
-        className="site-hero"
-        style={
-          site.hero_image_url || home.background_url
-            ? { backgroundImage: `linear-gradient(105deg, rgba(8,16,36,0.88) 8%, rgba(8,16,36,0.42)), url(${site.hero_image_url || home.background_url})` }
-            : undefined
-        }
-      >
-        <div className="site-wrap hero-grid">
-          <div>
-            <p className="eyebrow">{site.tagline}</p>
-            <h1>{home.hero_title || site.site_name}</h1>
-            <p className="lead">{home.hero_subtitle}</p>
-            <div className="hero-actions">
-              {flags.admissions !== false ? (
-                <Link className="btn-primary" to="/admissions">
-                  Admissions
-                </Link>
-              ) : null}
-              {flags.programs !== false ? (
-                <Link className="btn-ghost" to="/programs">
-                  Explore programmes
-                </Link>
-              ) : null}
-              {site.show_login_button ? (
-                <a className="btn-ghost" href={site.login_path || "/login"}>
-                  {site.login_label || "Login"}
-                </a>
-              ) : null}
-            </div>
+      <section className="site-hero">
+        <PhotoStage photos={backdrop} />
+        <div className="site-wrap hero-copy">
+          <p className="eyebrow">{site.tagline}</p>
+          <h1>{home.hero_title || site.site_name}</h1>
+          <p className="lead">{home.hero_subtitle}</p>
+          <div className="hero-actions">
+            {flags.admissions !== false ? (
+              <Link className="btn-primary" to="/admissions">
+                Admissions
+              </Link>
+            ) : null}
+            {flags.programs !== false ? (
+              <Link className="btn-ghost" to="/programs">
+                Explore programmes
+              </Link>
+            ) : null}
+            {site.show_login_button ? (
+              <a className="btn-ghost" href={site.login_path || "/login"}>
+                {site.login_label || "Login"}
+              </a>
+            ) : null}
           </div>
-          {collage.length ? (
-            <div className="hero-collage">
-              {collage.map((url) => (
-                <img key={url} src={url} alt="" />
-              ))}
-            </div>
-          ) : (
-            <div className="hero-panel">
-              <p>Campus today</p>
-              <strong>{counts.students || "MBA"}</strong>
-              <span>{counts.students ? "students learning here" : site.site_name}</span>
-            </div>
-          )}
         </div>
       </section>
       {counts.students || counts.faculty || counts.programmes ? (
@@ -118,19 +93,6 @@ const HomePage = () => {
           </div>
         </section>
       ) : null}
-      {flags.activities !== false && latestActivities.length ? (
-        <section className="site-wrap site-wide site-section">
-          <div className="section-head">
-            <h2>Student activities</h2>
-            <Link to="/activities">Daily posts</Link>
-          </div>
-          <div className="story-list">
-            {latestActivities.map((item, index) => (
-              <CampusStory key={item.id} item={item} featured={index === 0} onOpen={setPhoto} />
-            ))}
-          </div>
-        </section>
-      ) : null}
       {flags.teachers !== false && faculty.length ? (
         <section className="site-wrap site-section">
           <div className="section-head">
@@ -168,7 +130,10 @@ const HomePage = () => {
           </div>
           <div className="gallery-grid">
             {photos.map((item) => (
-              <img key={item.id} src={item.image_url} alt={item.title || item.album} />
+              <figure key={item.id} onClick={() => setPhoto({ url: item.image_url, title: item.title || item.album })}>
+                <img src={item.image_url} alt={item.title || item.album} />
+                {item.title ? <figcaption>{item.title}</figcaption> : null}
+              </figure>
             ))}
           </div>
         </section>
