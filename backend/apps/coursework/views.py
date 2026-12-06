@@ -439,10 +439,133 @@ class SubmissionViewSet(AuditLogMixin, viewsets.ModelViewSet):
             f"{actor} sent a request for {submission.coursework.title}. Open Submit Work to view it and upload files.",
         )
 
-    def _get_scope_submissions(self, submission, scope):
-        if scope == "group" and submission.group_id:
+    def _request_participant_key(self, coursework_id, student_id, member_ids):
+        participant_ids = set()
+        for item in list(member_ids or []) + ([student_id] if student_id else []):
+            try:
+                number = int(item)
+            except (TypeError, ValueError):
+                continue
+            if number:
+                participant_ids.add(number)
+        if len(participant_ids) <= 1:
+            return None
+        return (coursework_id, frozenset(participant_ids))
+
+    def _get_scope_submissions(self, submission, scope, action=None):
+        action_name = str(action or "").strip().lower()
+        collaborative = bool(submission.group_id) or bool(submission.requested_member_ids)
+        if action_name in ("approve", "reject") and collaborative:
+            scope = "group"
+        if scope != "group":
+            return Submission.objects.filter(id=submission.id)
+        if submission.group_id:
             return self._ensure_group_member_submissions(submission)
+        if submission.requested_member_ids:
+            return self._ensure_request_member_submissions(submission)
         return Submission.objects.filter(id=submission.id)
+
+    def _ensure_request_member_submissions(self, submission):
+        participant_ids = set(submission.requested_member_ids or [])
+        if submission.student_id:
+            participant_ids.add(submission.student_id)
+        if len(participant_ids) <= 1:
+            return Submission.objects.filter(id=submission.id)
+
+        request_topic = (submission.topic or "").strip()
+        request_member_ids = set(submission.requested_member_ids or [])
+        existing = [
+            item
+            for item in Submission.objects.filter(
+                coursework=submission.coursework,
+                group__isnull=True,
+                student_id__in=participant_ids,
+            )
+            if (item.topic or "").strip() == request_topic and set(item.requested_member_ids or []) == request_member_ids
+        ]
+        existing_student_ids = {item.student_id for item in existing}
+        to_create = []
+        for student_id in participant_ids:
+            if student_id in existing_student_ids:
+                continue
+            to_create.append(
+                Submission(
+                    coursework=submission.coursework,
+                    student_id=student_id,
+                    group_id=None,
+                    requested_member_ids=submission.requested_member_ids or [],
+                    topic=submission.topic or "",
+                    submitted_at=submission.submitted_at,
+                    file=submission.file.name if submission.file else None,
+                    is_late=submission.is_late,
+                    status=submission.status,
+                    approval_status=submission.approval_status,
+                    version=submission.version,
+                )
+            )
+        if to_create:
+            Submission.objects.bulk_create(to_create)
+
+        matched_ids = [
+            item.id
+            for item in Submission.objects.filter(
+                coursework=submission.coursework,
+                group__isnull=True,
+                student_id__in=participant_ids,
+            )
+            if (item.topic or "").strip() == request_topic and set(item.requested_member_ids or []) == request_member_ids
+        ]
+        if not matched_ids:
+            return Submission.objects.filter(id=submission.id)
+        return Submission.objects.filter(id__in=matched_ids)
+
+    def _align_member_approval(self, queryset):
+        pending = list(
+            queryset.filter(approval_status=Submission.ApprovalStatus.PENDING).values(
+                "id", "coursework_id", "group_id", "student_id", "requested_member_ids"
+            )
+        )
+        if not pending:
+            return
+        coursework_ids = {row["coursework_id"] for row in pending}
+        group_ids = {row["group_id"] for row in pending if row["group_id"]}
+        approved_groups = set()
+        if group_ids:
+            approved_groups = set(
+                Submission.objects.filter(
+                    coursework_id__in=coursework_ids,
+                    group_id__in=group_ids,
+                    approval_status=Submission.ApprovalStatus.APPROVED,
+                ).values_list("coursework_id", "group_id")
+            )
+        approved_requests = set()
+        for row in Submission.objects.filter(
+            coursework_id__in=coursework_ids,
+            group__isnull=True,
+            approval_status=Submission.ApprovalStatus.APPROVED,
+        ).values("coursework_id", "student_id", "requested_member_ids"):
+            key = self._request_participant_key(row["coursework_id"], row["student_id"], row["requested_member_ids"])
+            if key:
+                approved_requests.add(key)
+
+        to_approve = []
+        for row in pending:
+            if row["group_id"] and (row["coursework_id"], row["group_id"]) in approved_groups:
+                to_approve.append(row["id"])
+                continue
+            key = self._request_participant_key(row["coursework_id"], row["student_id"], row["requested_member_ids"])
+            if key and key in approved_requests:
+                to_approve.append(row["id"])
+        if to_approve:
+            Submission.objects.filter(
+                id__in=to_approve,
+                approval_status=Submission.ApprovalStatus.PENDING,
+            ).update(approval_status=Submission.ApprovalStatus.APPROVED)
+
+    def list(self, request, *args, **kwargs):
+        if request.user.role in [User.Role.TEACHER, User.Role.SUPER_ADMIN]:
+            self._align_member_approval(self.filter_queryset(self.get_queryset()))
+        return super().list(request, *args, **kwargs)
 
     def _ensure_moderation_permission(self, user, submission):
         if user.role not in [User.Role.TEACHER, User.Role.SUPER_ADMIN]:
@@ -491,7 +614,7 @@ class SubmissionViewSet(AuditLogMixin, viewsets.ModelViewSet):
         user = request.user
         self._ensure_moderation_permission(user, submission)
         scope = str(request.query_params.get("scope") or request.data.get("scope") or "").strip().lower()
-        targets = self._get_scope_submissions(submission, scope)
+        targets = self._get_scope_submissions(submission, scope, "approve")
         updated = targets.update(approval_status=Submission.ApprovalStatus.APPROVED)
         submission.refresh_from_db()
         return Response(
@@ -509,7 +632,7 @@ class SubmissionViewSet(AuditLogMixin, viewsets.ModelViewSet):
         user = request.user
         self._ensure_moderation_permission(user, submission)
         scope = str(request.query_params.get("scope") or request.data.get("scope") or "").strip().lower()
-        targets = self._get_scope_submissions(submission, scope)
+        targets = self._get_scope_submissions(submission, scope, "reject")
         updated = targets.update(approval_status=Submission.ApprovalStatus.REJECTED)
         submission.refresh_from_db()
         return Response(
@@ -553,7 +676,7 @@ class SubmissionViewSet(AuditLogMixin, viewsets.ModelViewSet):
             if teacher_course_ids is not None and submission.coursework.course_id not in teacher_course_ids:
                 errors.append({"index": index, "id": submission_id, "detail": "Not allowed for this course."})
                 continue
-            targets = self._get_scope_submissions(submission, scope)
+            targets = self._get_scope_submissions(submission, scope, "approve")
             updated_count += targets.update(approval_status=Submission.ApprovalStatus.APPROVED)
 
         return Response(
@@ -694,7 +817,7 @@ class SubmissionViewSet(AuditLogMixin, viewsets.ModelViewSet):
                     continue
 
             scope = str(item.get("scope") or "single").strip().lower()
-            targets = self._get_scope_submissions(submission, scope) if scope == "group" else Submission.objects.filter(id=submission.id)
+            targets = self._get_scope_submissions(submission, scope, action_name)
             if action_name == "waiting":
                 target_ids = list(targets.values_list("id", flat=True))
                 FeedbackGrade.objects.filter(submission_id__in=target_ids).delete()

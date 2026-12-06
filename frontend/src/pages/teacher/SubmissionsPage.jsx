@@ -121,15 +121,29 @@ const orderApprovalRows = (rows = []) =>
     return compareByRollNo(a, b);
   });
 
+const withLeadRequestDecision = (lead, row) => {
+  const leadStatus = String(lead?.approval_status || "").toLowerCase();
+  if ((leadStatus !== "approved" && leadStatus !== "rejected") || row?.is_marked) return row;
+  return {
+    ...row,
+    approval_status: lead.approval_status,
+    is_topic_not_submitted: false,
+  };
+};
+
 const getExpandableMemberRows = (item, groupsById = {}) => {
   if (!item) return [];
   const leadId = String(item.student || "");
   const byStudent = new Map();
+  const sharedRequest = {
+    approval_status: item.approval_status,
+    is_topic_not_submitted: Boolean(item.is_topic_not_submitted),
+  };
   (item.group_member_rows || []).forEach((row) => {
     const key = String(row.student || row.student_id || "");
     if (!key || key === leadId) return;
     byStudent.set(key, {
-      ...row,
+      ...withLeadRequestDecision(item, row),
       force_individual_row: true,
       is_member_expand_row: true,
     });
@@ -138,7 +152,7 @@ const getExpandableMemberRows = (item, groupsById = {}) => {
     const addRosterMember = (member, studentKey) => {
       const key = String(studentKey || "");
       if (!key || key === leadId || byStudent.has(key)) return;
-      byStudent.set(key, {
+      byStudent.set(key, withLeadRequestDecision(item, {
         id: `member-${item.coursework}-${key}`,
         submission_id: null,
         coursework: item.coursework,
@@ -147,11 +161,11 @@ const getExpandableMemberRows = (item, groupsById = {}) => {
         student_roll_no: member.student_roll_no || member.roll_no || "-",
         group: item.group,
         group_name: item.group_name,
+        ...sharedRequest,
         force_individual_row: true,
         synthetic_member_row: true,
         is_member_expand_row: true,
-        is_topic_not_submitted: true,
-      });
+      }));
     };
     rosterMembers(groupsById[String(item.group)]).forEach((member) => addRosterMember(member, member.student));
     (item.group_member_details || []).forEach((member) => addRosterMember(member, member.id || member.student));
@@ -159,17 +173,18 @@ const getExpandableMemberRows = (item, groupsById = {}) => {
   (item.requested_member_details || []).forEach((member) => {
     const key = String(member.student_id || member.student || member.id || "");
     if (!key || key === leadId || byStudent.has(key)) return;
-    byStudent.set(key, {
+    byStudent.set(key, withLeadRequestDecision(item, {
       id: `req-${item.coursework}-${key}`,
       submission_id: member.submission_id || null,
       coursework: item.coursework,
       student: member.student_id || member.student || member.id,
       student_name: member.name || member.student_name || `Student #${key}`,
       student_roll_no: member.roll_no || member.student_roll_no || "-",
+      ...sharedRequest,
       force_individual_row: true,
       synthetic_member_row: true,
       is_member_expand_row: true,
-    });
+    }));
   });
   return [...byStudent.values()].sort(compareByRollNo);
 };
