@@ -23,6 +23,22 @@ const tableSections = ({ rows, groups }) => (
   groups?.length ? groups : [{ label: "", rows: rows || [] }]
 );
 
+const sectionBanner = (section, columnCount) => {
+  if (section.banner?.length) return section.banner;
+  if (section.label) return [{ text: section.label, colspan: columnCount }];
+  return [];
+};
+
+const bannerCsvCells = (banner) => {
+  const cells = [];
+  banner.forEach((cell) => {
+    const span = cell.colspan || 1;
+    cells.push(cell.text ?? "");
+    for (let index = 1; index < span; index += 1) cells.push("");
+  });
+  return cells;
+};
+
 export const downloadCsvFile = ({ filePrefix, title, subtitle, headers, rows, groups }) => {
   const lines = [];
   if (title) lines.push(csvSafe(title));
@@ -30,7 +46,8 @@ export const downloadCsvFile = ({ filePrefix, title, subtitle, headers, rows, gr
   if (title || subtitle) lines.push("");
   lines.push(headers.map(csvSafe).join(","));
   tableSections({ rows, groups }).forEach((section) => {
-    if (section.label) lines.push(csvSafe(section.label));
+    const banner = sectionBanner(section, headers.length);
+    if (banner.length) lines.push(bannerCsvCells(banner).map(csvSafe).join(","));
     (section.rows || []).forEach((row) => lines.push(row.map(csvSafe).join(",")));
   });
   downloadTextFile(`${fileSafe(filePrefix)}.csv`, lines.join("\n"), "text/csv;charset=utf-8");
@@ -50,8 +67,9 @@ export const printTablePdf = ({ title, headers, rows, subtitle, groups, columns 
     ? `<colgroup>${columns.map((column) => `<col style="${column?.width ? `width:${column.width}` : ""}">`).join("")}</colgroup>`
     : "";
   const bodyRows = tableSections({ rows, groups }).map((section) => {
-    const banner = section.label
-      ? `<tr class="group"><td colspan="${headers.length}">${htmlSafe(section.label)}</td></tr>`
+    const bannerCells = sectionBanner(section, headers.length);
+    const banner = bannerCells.length
+      ? `<tr class="group">${bannerCells.map((cell) => `<td colspan="${cell.colspan || 1}" class="${cell.wrap ? "wrap" : ""}">${htmlSafe(cell.text ?? "")}</td>`).join("")}</tr>`
       : "";
     const body = (section.rows || []).map((row) => (
       `<tr>${row.map((cell, index) => `<td class="${columns?.[index]?.wrap ? "wrap" : ""}">${htmlSafe(cell ?? "-")}</td>`).join("")}</tr>`

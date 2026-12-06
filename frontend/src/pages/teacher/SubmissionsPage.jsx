@@ -100,23 +100,24 @@ const getRowMemberCount = (item, groupsById = {}) => {
     return uniqueMemberCount((item.group_member_rows || []).map((row) => row.student || row.student_id));
   }
   if (item.is_topic_not_submitted) return 0;
-  return (
-    (item.requested_member_details || []).length ||
-    (item.requested_member_ids || []).length ||
-    (item.requested_member_names || []).length ||
-    0
-  );
+  const requested = (item.requested_member_details || []).length
+    || (item.requested_member_ids || []).length
+    || (item.requested_member_names || []).length;
+  const listedMembers = (item.group_member_rows || []).length;
+  if (!requested && !listedMembers) return 0;
+  const selfIncluded = (item.requested_member_ids || []).map(String).includes(String(item.student || ""));
+  return Math.max(listedMembers + 1, requested ? requested + (selfIncluded ? 0 : 1) : 0);
 };
 
 const canShowMembersButton = (item, groupsById = {}) => getRowMemberCount(item, groupsById) > 1;
 
 const orderApprovalRows = (rows = []) =>
   [...rows].sort((a, b) => {
-    const aGroup = a.group ? 0 : 1;
-    const bGroup = b.group ? 0 : 1;
+    const aGroup = a.group || a.is_request_group ? 0 : 1;
+    const bGroup = b.group || b.is_request_group ? 0 : 1;
     if (aGroup !== bGroup) return aGroup - bGroup;
-    if (a.group && b.group) {
-      return String(a.group_name || "").localeCompare(String(b.group_name || ""), undefined, { sensitivity: "base" });
+    if (aGroup === 0 && bGroup === 0) {
+      return String(a.group_name || a.student_name || "").localeCompare(String(b.group_name || b.student_name || ""), undefined, { sensitivity: "base" });
     }
     return compareByRollNo(a, b);
   });
@@ -254,33 +255,87 @@ const pickFileSourceRow = (rows = []) =>
       - new Date(a.last_file_updated_at || a.submitted_at || 0).getTime();
   })[0];
 
+const toDisplayLead = (lead, rows, extra = {}) => {
+  const fileRow = pickFileSourceRow(rows);
+  const topicRow = rows.find((row) => String(row.topic || "").trim()) || lead;
+  return {
+    ...lead,
+    submission_id: lead.id,
+    file_source_id: fileRow?.id || lead.id,
+    topic: topicRow?.topic || lead.topic || "",
+    file: fileRow?.file ?? lead.file,
+    submitted_files: filesWithOwner(fileRow?.submitted_files || lead.submitted_files, fileRow?.id || lead.id),
+    last_file_updated_at: fileRow?.last_file_updated_at || lead.last_file_updated_at,
+    is_group_lead_row: true,
+    is_request_sender: true,
+    ...extra,
+  };
+};
+
 const buildSubmissionDisplayRows = (sourceRows = [], groupsById = {}) => {
   const nonGroupSource = sourceRows.filter((row) => !row.group);
-  const collabGroups = new Map();
+  const requestClusters = [];
+  const soloSource = [];
   nonGroupSource.forEach((row) => {
-    const memberKey = [...(row.requested_member_ids || [])].map(String).sort().join(",");
-    const key = memberKey ? `${row.coursework}|${String(row.topic || "").trim().toLowerCase()}|${memberKey}` : `solo-${row.id}`;
-    if (!collabGroups.has(key)) collabGroups.set(key, []);
-    collabGroups.get(key).push(row);
+    const ids = new Set((row.requested_member_ids || []).map(String).filter(Boolean));
+    if (row.student) ids.add(String(row.student));
+    if (!(row.requested_member_ids || []).length || ids.size <= 1) {
+      soloSource.push(row);
+      return;
+    }
+    const keys = [...ids].map((id) => `${row.coursework}|${id}`);
+    const matches = requestClusters.filter((cluster) => keys.some((key) => cluster.keys.has(key)));
+    if (!matches.length) {
+      requestClusters.push({ keys: new Set(keys), rows: [row] });
+      return;
+    }
+    const [first, ...rest] = matches;
+    keys.forEach((key) => first.keys.add(key));
+    first.rows.push(row);
+    rest.forEach((cluster) => {
+      cluster.keys.forEach((key) => first.keys.add(key));
+      first.rows.push(...cluster.rows);
+      requestClusters.splice(requestClusters.indexOf(cluster), 1);
+    });
   });
-  const senderByRowId = new Map();
-  collabGroups.forEach((rows) => {
+  const requestLeadRows = requestClusters.map((cluster) => {
+    const rows = cluster.rows;
     const sender = pickRequestSender(
       rows.filter((row) => {
         const requestedIds = (row.requested_member_ids || []).map(String);
-        const studentId = String(row.student || "");
-        return !requestedIds.length || !requestedIds.includes(studentId);
+        return requestedIds.length > 0 && !requestedIds.includes(String(row.student || ""));
       })
-    ) || pickRequestSender(rows);
+    ) || pickRequestSender(rows) || rows[0];
+    const detailById = new Map();
     rows.forEach((row) => {
-      senderByRowId.set(String(row.id), String(sender?.id) === String(row.id));
+      (row.requested_member_details || []).forEach((member) => {
+        const id = String(member.student_id || member.student || member.id || "");
+        if (id && id !== String(sender.student) && !detailById.has(id)) detailById.set(id, member);
+      });
+    });
+    const memberRows = rows
+      .filter((row) => String(row.id) !== String(sender.id))
+      .map((row) => ({ ...row, submission_id: row.id }))
+      .sort(compareByRollNo);
+    return toDisplayLead(sender, rows, {
+      requested_member_ids: [...detailById.keys(), ...memberRows.map((row) => row.student)].filter((id, index, list) => (
+        id && list.findIndex((item) => String(item) === String(id)) === index && String(id) !== String(sender.student)
+      )),
+      requested_member_details: [...detailById.values()],
+      group_member_rows: memberRows,
+      is_request_group: true,
     });
   });
-  const nonGroupRows = nonGroupSource.map((row) => ({
-    ...row,
-    submission_id: row.id,
-    is_request_sender: Boolean(senderByRowId.get(String(row.id))),
-  })).sort(compareByRollNo);
+  const claimedStudents = new Set();
+  requestLeadRows.forEach((lead) => {
+    claimedStudents.add(`${lead.coursework}-${lead.student}`);
+    (lead.requested_member_ids || []).forEach((memberId) => claimedStudents.add(`${lead.coursework}-${memberId}`));
+    (lead.group_member_rows || []).forEach((member) => claimedStudents.add(`${lead.coursework}-${member.student || member.student_id}`));
+  });
+  const soloRows = soloSource
+    .filter((row) => !claimedStudents.has(`${row.coursework}-${row.student}`))
+    .map((row) => ({ ...row, submission_id: row.id, is_request_sender: false }));
+  const nonGroupRows = [...requestLeadRows, ...soloRows].sort(compareByRollNo);
 
   const groupedRowsMap = new Map();
   sourceRows
@@ -295,22 +350,11 @@ const buildSubmissionDisplayRows = (sourceRows = [], groupsById = {}) => {
   groupedRowsMap.forEach((groupRows) => {
     const group = groupsById[String(groupRows[0].group)] || {};
     const lead = pickGroupLeadRow(groupRows, group);
-    const fileRow = pickFileSourceRow(groupRows);
-    const topicRow = groupRows.find((row) => String(row.topic || "").trim()) || lead;
     const memberRows = groupRows.map((row) => ({ ...row, submission_id: row.id })).sort(compareByRollNo);
-    groupLeadRows.push({
-      ...lead,
-      submission_id: lead.id,
-      file_source_id: fileRow?.id || lead.id,
-      topic: topicRow?.topic || lead.topic || "",
-      file: fileRow?.file ?? lead.file,
-      submitted_files: filesWithOwner(fileRow?.submitted_files || lead.submitted_files, fileRow?.id || lead.id),
-      last_file_updated_at: fileRow?.last_file_updated_at || lead.last_file_updated_at,
+    groupLeadRows.push(toDisplayLead(lead, groupRows, {
       group_name: group.name || lead.group_name,
       group_member_rows: memberRows,
-      is_group_lead_row: true,
-      is_request_sender: true,
-    });
+    }));
   });
   groupLeadRows.sort((a, b) => String(a.group_name || "").localeCompare(String(b.group_name || ""), undefined, { sensitivity: "base" }));
 
@@ -519,7 +563,15 @@ const SubmissionsPage = () => {
   const getRowSelectKey = (submission, idx = 0) =>
     String(getPrimarySubmissionId(submission) || submission?.id || `row-${submission?.coursework}-${submission?.student || idx}`);
 
-  const resolveActionScope = (submission) => (submission?.group && !submission?.is_topic_not_submitted ? "group" : "single");
+  const resolveActionScope = (submission) => {
+    const requestGroup = Boolean(submission?.is_request_group)
+      || (
+        !submission?.group
+        && !submission?.force_individual_row
+        && ((submission?.requested_member_ids || []).length > 0 || (submission?.requested_member_details || []).length > 0)
+      );
+    return (submission?.group || requestGroup) && !submission?.is_topic_not_submitted ? "group" : "single";
+  };
   const resolveRowSaveScope = (submission) => {
     const isGroupRow = Boolean(submission?.group) && !submission?.force_individual_row;
     const isCollaborativeRequestRow =
@@ -1082,10 +1134,14 @@ const SubmissionsPage = () => {
     const groupedStudentKeys = new Set();
     const existingGroupKeys = new Set();
     submissionRows.forEach((row) => {
-      if (!row.group) return;
-      existingGroupKeys.add(`${row.coursework}-${row.group}`);
+      if (!row.group && !row.is_request_group) return;
+      if (row.group) existingGroupKeys.add(`${row.coursework}-${row.group}`);
+      groupedStudentKeys.add(`${row.coursework}-${row.student}`);
       (row.group_member_rows || []).forEach((member) => {
         groupedStudentKeys.add(`${row.coursework}-${member.student || member.student_id}`);
+      });
+      (row.requested_member_ids || []).forEach((memberId) => {
+        if (memberId) groupedStudentKeys.add(`${row.coursework}-${memberId}`);
       });
       rosterMembers(groupsById[String(row.group)]).forEach((member) => {
         groupedStudentKeys.add(`${row.coursework}-${member.student}`);
@@ -1139,8 +1195,8 @@ const SubmissionsPage = () => {
       .filter((entry) => !groupedStudentKeys.has(`${entry.courseworkId}-${entry.studentId}`))
       .map(toWaitingDisplayRow);
     waitingGroupRows.sort((a, b) => String(a.group_name || "").localeCompare(String(b.group_name || ""), undefined, { sensitivity: "base" }));
-    const groupRows = [...submissionRows.filter((row) => row.group), ...waitingGroupRows];
-    const individualRows = [...submissionRows.filter((row) => !row.group), ...waitingRows].sort(compareByRollNo);
+    const groupRows = [...submissionRows.filter((row) => row.group || row.is_request_group), ...waitingGroupRows];
+    const individualRows = [...submissionRows.filter((row) => !row.group && !row.is_request_group), ...waitingRows].sort(compareByRollNo);
     return [...groupRows, ...individualRows];
   }, [submissionIndexRows, allPendingNoRequestEntries, groupsById, courseworksMeta]);
 
@@ -1340,14 +1396,13 @@ const SubmissionsPage = () => {
     });
     return map;
   }, [courses]);
-  const approvalReportHeaders = ["Sr #", "Roll no", "Name", "Topic", "Status", "Obtained/Total", "Date/time"];
   const approvalReportColumns = [
     { width: "42px" },
     { width: "150px" },
     { width: "170px" },
     { wrap: true },
     { width: "130px" },
-    { width: "110px" },
+    { width: "90px" },
     { width: "160px" },
   ];
   const reportDetailFor = (item) => {
@@ -1361,13 +1416,18 @@ const SubmissionsPage = () => {
       type: typeFilterOptions.find((option) => option.value === normalizeCourseworkType(coursework?.coursework_type))?.label || coursework?.coursework_type || "-",
       mode: SUBMISSION_TYPE_OPTIONS.find((option) => option.value === coursework?.submission_type)?.label || coursework?.submission_type || "-",
       due: coursework?.deadline ? formatDate(coursework.deadline) : "No due date",
+      maxMarks: coursework?.max_marks,
     };
   };
-  const reportCellsFor = (person, lead) => {
-    const coursework = courseworkById[String(person.coursework || lead?.coursework)];
+  const obtainedMarksFor = (person) => {
     const submissionId = getPrimarySubmissionId(person);
     const feedbackRow = feedbackBySubmission[String(submissionId)] || {};
-    const marks = feedbackRow.marks ?? person.obtained_marks;
+    return formatMarks(feedbackRow.marks ?? person.obtained_marks);
+  };
+  const reportCellsFor = (person, lead, grouped) => {
+    if (grouped) {
+      return [person.student_roll_no || "-", person.student_name || "-", "", "", obtainedMarksFor(person), ""];
+    }
     const submittedAt = getDisplayedSubmittedAt(person) || getDisplayedSubmittedAt(lead);
     const topic = String(person.topic || "").trim() || String(lead?.topic || "").trim() || "-";
     return [
@@ -1375,7 +1435,7 @@ const SubmissionsPage = () => {
       person.student_name || "-",
       topic,
       STATUS_CHIP[getStudentStatus(person)]?.label || "Waiting",
-      `${formatMarks(marks)}/${formatMarks(coursework?.max_marks)}`,
+      obtainedMarksFor(person),
       submittedAt ? formatDate(submittedAt) : "-",
     ];
   };
@@ -1392,20 +1452,25 @@ const SubmissionsPage = () => {
     const details = [];
     sourceRows.forEach((item) => {
       const members = getExpandableMemberRows(item, groupsById);
-      const isGroup = Boolean(item.group) && members.length > 0;
-      if (!isGroup) return;
-      const people = takePeople([item, ...members].sort(compareByRollNo), item);
-      if (!people.length) return;
-      details.push(reportDetailFor(item));
-      const topic = String(item.topic || "").trim() || "-";
-      groupBlocks.push({
-        sortRoll: people[0]?.student_roll_no || "",
-        label: `Group: ${item.group_name || "Group"} · Members: ${people.length} · Topic: ${topic}`,
-        rows: people.map((person) => reportCellsFor(person, item)),
-      });
-    });
-    sourceRows.forEach((item) => {
-      if (item.group && getExpandableMemberRows(item, groupsById).length > 0) return;
+      const isGroup = members.length > 0 && (Boolean(item.group) || item.is_request_group);
+      if (isGroup) {
+        const people = takePeople([item, ...members].sort(compareByRollNo), item);
+        if (!people.length) return;
+        details.push(reportDetailFor(item));
+        const submittedAt = getDisplayedSubmittedAt(item);
+        groupBlocks.push({
+          sortRoll: people[0]?.student_roll_no || "",
+          banner: [
+            { text: `Group: ${item.group_name || item.student_name || "Group"} · Members: ${people.length}`, colspan: 3 },
+            { text: String(item.topic || "").trim() || "-", wrap: true },
+            { text: STATUS_CHIP[getStudentStatus(item)]?.label || "Waiting" },
+            { text: "" },
+            { text: submittedAt ? formatDate(submittedAt) : "-" },
+          ],
+          rows: people.map((person) => reportCellsFor(person, item, true)),
+        });
+        return;
+      }
       const people = takePeople([item], item);
       if (!people.length) return;
       details.push(reportDetailFor(item));
@@ -1422,13 +1487,13 @@ const SubmissionsPage = () => {
       return [serial, ...cells];
     };
     const groups = groupBlocks.map((block) => ({
-      label: block.label,
+      banner: block.banner,
       rows: block.rows.map(numberRows),
     }));
     if (individualPeople.length) {
       groups.push({
         label: groupBlocks.length ? "Individual" : "",
-        rows: individualPeople.map(({ person, lead }) => numberRows(reportCellsFor(person, lead))),
+        rows: individualPeople.map(({ person, lead }) => numberRows(reportCellsFor(person, lead, false))),
       });
     }
     return { groups, details };
@@ -1456,12 +1521,14 @@ const SubmissionsPage = () => {
       `Due: ${headingValue("due")}`,
       onlySelected ? "Selected only" : "",
     ].filter(Boolean).join(" · ");
+    const maxMarks = [...new Set(report.details.map((detail) => detail.maxMarks).filter((value) => value !== null && value !== undefined && value !== ""))];
+    const marksHeader = maxMarks.length ? `Obtained/${maxMarks.map((value) => formatMarks(value)).join(", ")}` : "Obtained";
     exportTable({
       kind,
       filePrefix: `${isAdminApprovalsView ? "admin" : "teacher"}-approvals-${viewMode === "closed" ? "closed" : "open"}${onlySelected ? "-selected" : ""}`,
       title: "Assessment Approvals",
       subtitle,
-      headers: approvalReportHeaders,
+      headers: ["Sr #", "Roll no", "Name", "Topic", "Status", marksHeader, "Date/time"],
       groups: report.groups,
       columns: approvalReportColumns,
     });
@@ -2197,7 +2264,7 @@ const SubmissionsPage = () => {
       footer={displayRows.length ? (
         <Typography variant="body2" color="text.secondary" sx={{ pt: 0.8 }}>
           {(() => {
-            const groupCount = displayRows.filter((row) => row.group).length;
+            const groupCount = displayRows.filter((row) => row.group || row.is_request_group).length;
             const individualCount = displayRows.length - groupCount;
             const windowLabel = viewMode === "closed" ? "Closed" : "Open";
             if (groupCount && individualCount) {
