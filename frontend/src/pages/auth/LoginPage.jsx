@@ -85,18 +85,6 @@ const LoginPage = () => {
           {settings.logo_url ? (
             <Box component="img" src={settings.logo_url} alt={settings.app_name} sx={{ height: 42, objectFit: "contain", mb: 1.2, display: { xs: "block", md: "block" }, mx: { xs: "auto", md: 0 } }} />
           ) : null}
-          <Typography
-            sx={{
-              color: palette.accent,
-              letterSpacing: { xs: "0.1em", md: "0.16em" },
-              fontWeight: 700,
-              fontSize: { xs: "0.72rem", md: "0.78rem" },
-              textTransform: "uppercase",
-              textAlign: { xs: "center", md: "left" },
-            }}
-          >
-            {settings.university_name}
-          </Typography>
           <Box
             sx={{
               mt: 1,
@@ -142,24 +130,11 @@ const LoginPage = () => {
                 fontSize: { xs: "1.85rem", md: "2.15rem" },
                 lineHeight: 1.2,
                 letterSpacing: "-0.02em",
-                mb: 0.8,
-                textAlign: { xs: "center", md: "left" },
-              }}
-            >
-              {settings.tagline}
-            </Typography>
-            <Typography
-              sx={{
-                color: "rgba(255,255,255,0.78)",
-                fontSize: "0.95rem",
-                lineHeight: 1.55,
                 mb: 3,
-                maxWidth: 380,
                 textAlign: { xs: "center", md: "left" },
-                mx: { xs: "auto", md: 0 },
               }}
             >
-              {settings.login_subtitle}
+              {settings.university_name || settings.app_name}
             </Typography>
 
             <Paper

@@ -74,7 +74,7 @@ export const applyPortalCssVars = (branding) => {
     "--portal-bg": palette.bg,
   };
   Object.entries(vars).forEach(([key, value]) => root.style.setProperty(key, value));
-  document.title = `${branding?.tagline || palette.label} | ${branding?.university_name || ""}`.replace(/\s+\|\s+$/, "");
+  document.title = branding?.university_name || branding?.app_name || palette.label;
 };
 
 export const buildMuiThemeOptions = (branding) => {

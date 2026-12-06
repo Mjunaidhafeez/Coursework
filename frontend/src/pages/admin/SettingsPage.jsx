@@ -127,14 +127,10 @@ const SettingsPage = () => {
 
         <CommsSection icon={<VisibilityOutlinedIcon />} title="Brand & login" subtitle="Name, headers, login copy, logo, background" accent={COMMS.ink}>
           <Stack direction={{ xs: "column", md: "row" }} spacing={1.1}>
-            <TextField size="small" fullWidth label="Application name" value={form.app_name || ""} onChange={(e) => setField("app_name", e.target.value)} helperText="Sidebar / email / browser title" />
+            <TextField size="small" fullWidth label="Application name" value={form.app_name || ""} onChange={(e) => setField("app_name", e.target.value)} helperText="Sidebar and email" />
             <TextField size="small" fullWidth label="University / institute" value={form.university_name || ""} onChange={(e) => setField("university_name", e.target.value)} />
           </Stack>
-          <Stack direction={{ xs: "column", md: "row" }} spacing={1.1} sx={{ mt: 1.1 }}>
-            <TextField size="small" fullWidth label="Login headline" value={form.tagline || ""} onChange={(e) => setField("tagline", e.target.value)} />
-            <TextField size="small" fullWidth label="Login button" value={form.login_button_text || ""} onChange={(e) => setField("login_button_text", e.target.value)} />
-          </Stack>
-          <TextField size="small" fullWidth multiline minRows={2} label="Login subtitle" value={form.login_subtitle || ""} onChange={(e) => setField("login_subtitle", e.target.value)} sx={{ mt: 1.1 }} />
+          <TextField size="small" fullWidth label="Login button" value={form.login_button_text || ""} onChange={(e) => setField("login_button_text", e.target.value)} sx={{ mt: 1.1 }} />
           <TextField size="small" fullWidth label="Login footer / credit line" value={form.footer_text || ""} onChange={(e) => setField("footer_text", e.target.value)} sx={{ mt: 1.1 }} />
           <TextField size="small" fullWidth label="Sidebar brand (optional)" value={form.sidebar_title || ""} onChange={(e) => setField("sidebar_title", e.target.value)} helperText="Empty = application name" sx={{ mt: 1.1 }} />
           <Stack direction={{ xs: "column", md: "row" }} spacing={1.1} sx={{ mt: 1.1 }}>
