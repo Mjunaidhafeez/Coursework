@@ -95,7 +95,7 @@ const CourseworkFormSection = ({
   };
 
   return (
-    <Paper variant="outlined" sx={{ p: 0.85, borderColor: "#dbeafe", bgcolor: "#f8fbff" }}>
+    <Paper variant="outlined" sx={{ p: 0.85, borderColor: "#e7e0d4", bgcolor: "#faf8f4" }}>
       <Stack spacing={0.9}>
         <Stack direction="row" spacing={0.7} useFlexGap flexWrap="wrap" alignItems="center">
           <TextField
@@ -251,7 +251,7 @@ const CourseworkFormSection = ({
           {sampleName ? (
             <Chip size="small" label={sampleName} sx={{ maxWidth: 200, height: 28, fontWeight: 700, bgcolor: "#fff" }} />
           ) : null}
-          <IconButton size="small" title="View sample" disabled={!hasSample} onClick={openSample} sx={{ border: "1px solid #c5d4e8", bgcolor: "#fff" }}>
+          <IconButton size="small" title="View sample" disabled={!hasSample} onClick={openSample} sx={{ border: "1px solid #e4ddd0", bgcolor: "#fff" }}>
             <VisibilityOutlinedIcon fontSize="small" />
           </IconButton>
           <ToggleButtonGroup

@@ -40,7 +40,7 @@ const ListingPage = ({
       variant="outlined"
       sx={{
         p: 0.65,
-        borderColor: "#dbeafe",
+        borderColor: "#e7e0d4",
         bgcolor: "#fff",
         flex: fill ? "1 1 0" : { xs: "none", md: 1 },
         minHeight: fill ? 0 : { xs: 220, md: 0 },
@@ -73,8 +73,8 @@ const ListingPage = ({
             position: "sticky",
             top: "var(--listing-pin-top, 0px)",
             zIndex: 3,
-            bgcolor: "#f7faff",
-            boxShadow: "inset 0 -1px 0 #e6eefc",
+            bgcolor: "#faf8f4",
+            boxShadow: "inset 0 -1px 0 #e7e0d4",
           },
           "& .listing-pagination": {
             position: "sticky",

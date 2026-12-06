@@ -349,7 +349,7 @@ const CourseResultBoard = ({
 
   if (!grouped.length) {
     return (
-      <Paper variant="outlined" sx={{ p: 2, borderColor: "#dbeafe", bgcolor: "#f8fbff" }}>
+      <Paper variant="outlined" sx={{ p: 2, borderColor: "#e7e0d4", bgcolor: "#faf8f4" }}>
         <Typography variant="body2" color="text.secondary">{emptyText}</Typography>
       </Paper>
     );
@@ -377,7 +377,7 @@ const CourseResultBoard = ({
         </Button>
       </Stack>
       {grouped.map((semesterNode) => (
-        <Paper key={semesterNode.title} variant="outlined" sx={{ p: 1.1, borderColor: "#bfdbfe", bgcolor: "#f8fbff" }}>
+        <Paper key={semesterNode.title} variant="outlined" sx={{ p: 1.1, borderColor: "#e7e0d4", bgcolor: "#faf8f4" }}>
           <Stack direction={{ xs: "column", md: "row" }} spacing={1} justifyContent="space-between" sx={{ mb: 1 }}>
             <Typography sx={{ fontWeight: 800 }}>{semesterNode.title}</Typography>
             <Chip
@@ -390,7 +390,7 @@ const CourseResultBoard = ({
 
           <Stack spacing={1}>
             {semesterNode.courses.map((courseNode) => (
-              <Paper key={`${semesterNode.title}-${courseNode.title}`} variant="outlined" sx={{ p: 1, borderColor: "#dbeafe", bgcolor: "#fff" }}>
+              <Paper key={`${semesterNode.title}-${courseNode.title}`} variant="outlined" sx={{ p: 1, borderColor: "#e7e0d4", bgcolor: "#fff" }}>
                 <Stack direction={{ xs: "column", md: "row" }} spacing={1} justifyContent="space-between" sx={{ mb: 0.8 }}>
                   <Typography sx={{ fontWeight: 700 }}>{courseNode.title}</Typography>
                   <Chip

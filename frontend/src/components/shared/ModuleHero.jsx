@@ -5,9 +5,9 @@ const ModuleHero = ({ title, subtitle, chips = [], actions = null, children = nu
     <Paper
       sx={{
         p: 1.3,
-        border: "1px solid #dbeafe",
+        border: "1px solid #e7e0d4",
         borderRadius: 2,
-        background: "linear-gradient(130deg, #eff6ff 0%, #f8fbff 55%, #eef2ff 100%)",
+        background: "#fff",
       }}
     >
       <Stack direction={{ xs: "column", md: "row" }} spacing={1} sx={{ mb: 0.9 }} alignItems={{ md: "center" }}>
@@ -16,7 +16,7 @@ const ModuleHero = ({ title, subtitle, chips = [], actions = null, children = nu
             {title}
           </Typography>
           {subtitle ? (
-            <Typography variant="body2" sx={{ color: "#3e4d73" }}>
+            <Typography variant="body2" sx={{ color: "#5f6b62" }}>
               {subtitle}
             </Typography>
           ) : null}

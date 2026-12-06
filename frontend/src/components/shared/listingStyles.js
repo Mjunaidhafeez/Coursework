@@ -54,9 +54,9 @@ export const formActionButtonSx = {
 
 export const compactToggleButtonSx = {
   ...formControlBase,
-  border: "1px solid #c5d4e8",
+  border: "1px solid #e4ddd0",
   bgcolor: "#fff",
-  color: "#1e3a5f",
+  color: "var(--portal-ink)",
   "&.Mui-selected": {
     bgcolor: "var(--portal-primary)",
     color: "#fff",
@@ -68,7 +68,7 @@ export const compactToggleButtonSx = {
     },
   },
   "&:hover": {
-    bgcolor: "#f4f8ff",
+    bgcolor: "#faf8f4",
     borderColor: "var(--portal-primary)",
   },
 };
@@ -77,7 +77,7 @@ export const compactToggleGroupSx = {
   gap: "6px",
   "& .MuiToggleButtonGroup-grouped": {
     borderRadius: "10px !important",
-    border: "1px solid #c5d4e8 !important",
+    border: "1px solid #e4ddd0 !important",
     margin: "0 !important",
   },
   "& .MuiToggleButton-root": compactToggleButtonSx,

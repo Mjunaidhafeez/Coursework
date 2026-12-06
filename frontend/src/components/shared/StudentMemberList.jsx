@@ -45,7 +45,7 @@ const StudentMemberList = ({ members = [], emptyText = "No members found.", comp
           py: compact ? 0.25 : 0.45,
           borderRadius: 1,
           bgcolor: "#eff6ff",
-          border: "1px solid #dbeafe",
+          border: "1px solid #e7e0d4",
         }}
       >
         <Typography variant="caption" sx={{ fontWeight: 800, color: "#1e3a8a", fontSize: compact ? "0.62rem" : undefined }}>
@@ -61,7 +61,7 @@ const StudentMemberList = ({ members = [], emptyText = "No members found.", comp
           <Paper
             key={`${item.key}-${idx}`}
             variant="outlined"
-            sx={{ px: compact ? 0.5 : 0.8, py: compact ? 0.45 : 0.7, borderColor: "#dbeafe", bgcolor: "#ffffff" }}
+            sx={{ px: compact ? 0.5 : 0.8, py: compact ? 0.45 : 0.7, borderColor: "#e7e0d4", bgcolor: "#ffffff" }}
           >
             <Box sx={{ display: "grid", gridTemplateColumns: "minmax(160px, 2fr) minmax(90px, 1fr)", gap: 0.6, alignItems: "center" }}>
               <Stack direction="row" spacing={0.7} alignItems="center" minWidth={0}>

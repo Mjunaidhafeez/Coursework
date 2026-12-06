@@ -1,17 +1,13 @@
 import { Box, Card, CardContent, Typography } from "@mui/material";
 
-const StatCard = ({ label, value, accent = "#1d4fbf", valueFontSize = "1.75rem" }) => (
+const StatCard = ({ label, value, accent = "var(--portal-primary)", valueFontSize = "1.75rem" }) => (
   <Card
     sx={{
-      border: "1px solid #e3e9f7",
+      border: "1px solid #e7e0d4",
+      borderTop: `3px solid ${accent}`,
       borderRadius: 2,
-      boxShadow: "0 8px 20px rgba(30, 58, 130, 0.08)",
-      background: "linear-gradient(180deg, #ffffff 0%, #f7faff 100%)",
-      transition: "transform 0.22s ease, box-shadow 0.22s ease",
-      "&:hover": {
-        transform: "translateY(-3px)",
-        boxShadow: "0 14px 26px rgba(30, 58, 130, 0.16)",
-      },
+      boxShadow: "none",
+      background: "#fff",
     }}
   >
     <CardContent sx={{ p: 1.35, "&:last-child": { pb: 1.35 } }}>

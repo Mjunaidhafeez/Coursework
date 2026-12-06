@@ -40,15 +40,14 @@ const Sidebar = ({ role, onNavigate }) => {
   return (
     <Box
       sx={{
-        width: { xs: 250, md: 230 },
+        width: { xs: 250, md: 228 },
         maxWidth: "100%",
-        background: "linear-gradient(180deg, var(--portal-sidebar-from) 0%, var(--portal-sidebar-to) 100%)",
-        backdropFilter: "blur(6px)",
-        color: "white",
+        background: "#fffdf9",
+        color: "var(--portal-ink)",
         height: "100%",
         overflow: "auto",
-        p: 1.4,
-        borderRight: "1px solid rgba(255,255,255,0.09)",
+        p: 1.2,
+        borderRight: "1px solid #e7e0d4",
       }}
     >
       <StackBrand logo={settings.logo_url} brand={brand} />
@@ -60,19 +59,17 @@ const Sidebar = ({ role, onNavigate }) => {
             to={item.path}
             onClick={onNavigate}
             sx={{
-              borderRadius: 1,
-              mb: 0.5,
+              borderRadius: 1.5,
+              mb: 0.35,
               py: 0.55,
-              color: "#d9e4ff",
+              color: "var(--portal-ink)",
               "&.active": {
-                bgcolor: "rgba(255,255,255,0.14)",
-                color: "white",
-                border: "1px solid rgba(255,255,255,0.28)",
+                bgcolor: "color-mix(in srgb, var(--portal-primary) 14%, white)",
+                color: "var(--portal-primary)",
+                fontWeight: 700,
               },
-              transition: "all 0.2s ease",
               "&:hover": {
-                bgcolor: "rgba(255,255,255,0.12)",
-                transform: "translateX(2px)",
+                bgcolor: "color-mix(in srgb, var(--portal-primary) 8%, white)",
               },
             }}
           >

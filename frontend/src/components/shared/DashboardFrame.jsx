@@ -5,15 +5,15 @@ const DashboardFrame = ({ title, subtitle, tabs = [], activeTab, onTabChange }) 
     <Paper
       sx={{
         p: 1.25,
-        border: "1px solid #dbeafe",
+        border: "1px solid #e7e0d4",
         borderRadius: 2,
-        background: "linear-gradient(130deg, #eff6ff 0%, #f8fbff 55%, #eef2ff 100%)",
+        background: "#fff",
       }}
     >
       <Typography className="premium-heading-soft" sx={{ fontWeight: 900, fontSize: "1.06rem" }}>
         {title}
       </Typography>
-      <Typography variant="body2" sx={{ color: "#3e4d73", mb: 1 }}>
+      <Typography variant="body2" sx={{ color: "#5f6b62", mb: 1 }}>
         {subtitle}
       </Typography>
       <Tabs
@@ -41,9 +41,9 @@ const DashboardFrame = ({ title, subtitle, tabs = [], activeTab, onTabChange }) 
             value={tab.value}
             label={tab.label}
             sx={{
-              color: activeTab === tab.value ? "#0f3f93 !important" : "#4b5f8a",
-              bgcolor: activeTab === tab.value ? "rgba(255,255,255,0.9)" : "transparent",
-              border: activeTab === tab.value ? "1px solid #cfe0fb" : "1px solid transparent",
+              color: activeTab === tab.value ? "var(--portal-primary) !important" : "#5f6b62",
+              bgcolor: activeTab === tab.value ? "#faf8f4" : "transparent",
+              border: activeTab === tab.value ? "1px solid #e7e0d4" : "1px solid transparent",
             }}
           />
         ))}

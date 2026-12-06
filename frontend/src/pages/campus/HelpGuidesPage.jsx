@@ -41,7 +41,7 @@ const HelpGuidesPage = () => {
     <ListingPage title="Help guides" icon={<HelpOutlineRoundedIcon />} subtitle="How-to pages written by admin">
       <Stack spacing={1.2}>
         {isAdmin ? (
-          <Stack spacing={1} sx={{ p: 1.1, border: "1px solid #dbeafe", borderRadius: 2, bgcolor: "#f8fbff" }}>
+          <Stack spacing={1} sx={{ p: 1.1, border: "1px solid #e7e0d4", borderRadius: 2, bgcolor: "#faf8f4" }}>
             <TextField size="small" label="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
             <TextField size="small" label="Slug (optional)" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} />
             <TextField size="small" multiline minRows={4} label="Guide" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />

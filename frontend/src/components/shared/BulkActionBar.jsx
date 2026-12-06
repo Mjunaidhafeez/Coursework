@@ -38,7 +38,7 @@ const BulkActionBar = ({ count, onClear, onDelete, deleteLabel = "Delete selecte
         zIndex: 5,
         mb: 1,
         p: 1,
-        border: "1px solid #dbeafe",
+        border: "1px solid #e7e0d4",
         borderRadius: 1.5,
         bgcolor: "#f8fbff",
         boxShadow: "0 6px 12px rgba(15, 40, 90, 0.06)",

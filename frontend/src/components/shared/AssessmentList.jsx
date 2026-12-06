@@ -35,7 +35,7 @@ const AssessmentList = ({ grouped = [], emptyText = "No assessments found.", onE
               <Paper
                 key={item.id}
                 variant="outlined"
-                sx={{ p: 1.4, borderColor: "#e6eefc", bgcolor: "#fff" }}
+                sx={{ p: 1.4, borderColor: "#e7e0d4", bgcolor: "#fff" }}
               >
                 <Stack
                   direction={{ xs: "column", md: "row" }}

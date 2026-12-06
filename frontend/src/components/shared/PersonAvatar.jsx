@@ -26,7 +26,7 @@ const PersonAvatar = ({ person, src, name, size = 32, sx }) => {
       sx={{
         width: size,
         height: size,
-        bgcolor: "#1d4fbf",
+        bgcolor: "var(--portal-primary)",
         fontSize: size < 26 ? "0.62rem" : "0.72rem",
         fontWeight: 800,
         flexShrink: 0,

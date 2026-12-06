@@ -308,7 +308,7 @@ const CourseResultMatrix = ({
 
   if (!content.length) {
     return (
-      <Paper variant="outlined" sx={{ p: 2, borderColor: "#dbeafe", bgcolor: "#f8fbff" }}>
+      <Paper variant="outlined" sx={{ p: 2, borderColor: "#e7e0d4", bgcolor: "#faf8f4" }}>
         <Typography variant="body2" color="text.secondary">{emptyText}</Typography>
       </Paper>
     );
@@ -325,7 +325,7 @@ const CourseResultMatrix = ({
         </Button>
       </Stack>
       {content.map((semesterNode) => (
-        <Paper key={semesterNode.title} variant="outlined" sx={{ p: 1.2, borderColor: "#93c5fd", bgcolor: "#f8fbff" }}>
+        <Paper key={semesterNode.title} variant="outlined" sx={{ p: 1.2, borderColor: "#93c5fd", bgcolor: "#faf8f4" }}>
           <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 0.7 }}>
             <Typography sx={{ fontWeight: 800 }}>{semesterNode.title}</Typography>
             <IconButton size="small" onClick={() => setOpenSemesters((prev) => ({ ...prev, [semesterNode.title]: !prev[semesterNode.title] }))}>
@@ -336,7 +336,7 @@ const CourseResultMatrix = ({
           <Collapse in={!!openSemesters[semesterNode.title]}>
             <Stack spacing={1}>
               {semesterNode.courses.map((course) => (
-                <Paper key={course.id} variant="outlined" sx={{ p: 1, borderColor: "#bfdbfe", bgcolor: "#fff" }}>
+                <Paper key={course.id} variant="outlined" sx={{ p: 1, borderColor: "#e7e0d4", bgcolor: "#fff" }}>
                   <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 0.7 }}>
                     <Stack direction={{ xs: "column", md: "row" }} spacing={1}>
                       <Typography sx={{ fontWeight: 800 }}>Course Name: {course.title}</Typography>

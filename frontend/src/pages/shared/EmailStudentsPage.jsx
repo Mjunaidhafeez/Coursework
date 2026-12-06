@@ -435,8 +435,8 @@ const EmailStudentsPage = () => {
             accent={COMMS.email}
             sx={{ flex: 1, minWidth: 0, "& > .MuiBox-root:last-child": { p: 0 } }}
           >
-          <Box sx={{ border: "1px solid #dbeafe", borderRadius: 0, overflow: "hidden" }}>
-            <Box sx={{ bgcolor: "#102a5c", color: "#fff", px: 2, py: 1.4 }}>
+          <Box sx={{ border: "1px solid #e7e0d4", borderRadius: 0, overflow: "hidden" }}>
+            <Box sx={{ bgcolor: "var(--portal-header)", color: "#fff", px: 2, py: 1.4 }}>
               {headerTop.trim() && (
                 <Typography sx={{ fontSize: 11, letterSpacing: 1, textTransform: "uppercase", opacity: 0.8 }}>
                   {headerTop}
@@ -447,7 +447,7 @@ const EmailStudentsPage = () => {
               )}
             </Box>
             <Box sx={{ p: 2 }}>
-              <Typography sx={{ fontWeight: 800, color: "#102a5c", mb: 1 }}>{subject || "Subject will appear here"}</Typography>
+              <Typography sx={{ fontWeight: 800, color: "var(--portal-ink)", mb: 1 }}>{subject || "Subject will appear here"}</Typography>
               <Box sx={{ bgcolor: "#f8fbff", border: "1px solid #e2e8f0", borderRadius: 1, p: 1, mb: 1.2, fontSize: 13 }}>
                 <div><strong>From:</strong> {sender.name || user?.full_name} ({roleLabel(sender.role || user?.role)})</div>
                 <div><strong>Email:</strong> {senderEmail || "-"}</div>

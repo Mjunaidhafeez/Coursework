@@ -43,7 +43,7 @@ const getUrgencyMeta = (deadline) => {
 
 const OpeningAssessmentsCard = ({ items = [], title = "Opening Assessment Deadlines", emptyText = "No opening assessment found." }) => {
   return (
-    <Paper sx={{ p: 1.2, borderRadius: 2, border: "1px solid #dbeafe", bgcolor: "#f8fbff" }}>
+    <Paper sx={{ p: 1.2, borderRadius: 2, border: "1px solid #e7e0d4", bgcolor: "#fff" }}>
       <Typography className="premium-heading-soft" sx={{ fontWeight: 800, mb: 0.9 }}>
         {title}
       </Typography>
@@ -67,7 +67,7 @@ const OpeningAssessmentsCard = ({ items = [], title = "Opening Assessment Deadli
                     <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>
                       {item.title}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: "#5b6785" }} noWrap>
+                    <Typography variant="caption" sx={{ color: "#5f6b62" }} noWrap>
                       {item.course_title || "-"}
                     </Typography>
                   </Box>
@@ -75,7 +75,7 @@ const OpeningAssessmentsCard = ({ items = [], title = "Opening Assessment Deadli
                     <Chip
                       size="small"
                       label={formatDate(item.deadline)}
-                      sx={{ bgcolor: "#fff", border: "1px solid #dbe7fb", fontWeight: 700 }}
+                      sx={{ bgcolor: "#fff", border: "1px solid #e7e0d4", fontWeight: 700 }}
                     />
                     <Chip
                       size="small"

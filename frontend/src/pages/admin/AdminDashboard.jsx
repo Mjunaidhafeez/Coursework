@@ -38,11 +38,11 @@ const AdminDashboard = () => {
   }, []);
 
   const metrics = [
-    { label: "Total Students", value: stats.students, accent: "#1d4fbf" },
+    { label: "Total Students", value: stats.students, accent: "var(--portal-primary)" },
     { label: "Open Assessment", value: stats.openCoursework, accent: "#2e7d32" },
     { label: "Pending Approvals", value: stats.pendingApprovals, accent: "#ef6c00" },
     { label: "Active Courses", value: stats.courses, accent: "#c62828" },
-    { label: "Total Groups", value: stats.groups, accent: "#1565c0" },
+    { label: "Total Groups", value: stats.groups, accent: "var(--portal-secondary)" },
   ];
 
   return (
@@ -64,7 +64,7 @@ const AdminDashboard = () => {
             metrics={metrics}
             columns={{ xs: "1fr", sm: "repeat(2, minmax(0, 1fr))", lg: "repeat(5, minmax(0, 1fr))" }}
           />
-          <Paper sx={{ p: 1.1, border: "1px solid #dbeafe", borderRadius: 2, bgcolor: "#f8fbff" }}>
+          <Paper sx={{ p: 1.1, border: "1px solid #e7e0d4", borderRadius: 2, bgcolor: "#fff" }}>
             <Typography sx={{ fontWeight: 800, mb: 0.5 }}>System Snapshot</Typography>
             <Typography variant="body2" color="text.secondary">
               All core modules are connected. Prioritize pending approvals and upcoming deadlines for smooth operations.
@@ -88,9 +88,9 @@ const AdminDashboard = () => {
             <Typography variant="caption" color="text.secondary">Open Assessments</Typography>
             <Typography sx={{ fontWeight: 900, fontSize: "1.45rem", color: "#2e7d32" }}>{stats.openCoursework}</Typography>
           </Paper>
-          <Paper sx={{ p: 1.1, border: "1px solid #bbdefb", borderRadius: 2 }}>
+          <Paper sx={{ p: 1.1, border: "1px solid #e7e0d4", borderRadius: 2 }}>
             <Typography variant="caption" color="text.secondary">Active Academic Scope</Typography>
-            <Typography sx={{ fontWeight: 900, fontSize: "1.45rem", color: "#1565c0" }}>
+            <Typography sx={{ fontWeight: 900, fontSize: "1.45rem", color: "var(--portal-primary)" }}>
               {stats.courses + stats.groups}
             </Typography>
           </Paper>

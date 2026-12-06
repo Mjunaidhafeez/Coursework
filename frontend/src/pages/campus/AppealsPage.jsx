@@ -55,7 +55,7 @@ const AppealsPage = () => {
     <ListingPage title="Appeals" icon={<GavelRoundedIcon />} subtitle="Request a remark or deadline extension">
       <Stack spacing={1.2}>
         {isStudent ? (
-          <Stack spacing={1} sx={{ p: 1.1, border: "1px solid #dbeafe", borderRadius: 2, bgcolor: "#f8fbff" }}>
+          <Stack spacing={1} sx={{ p: 1.1, border: "1px solid #e7e0d4", borderRadius: 2, bgcolor: "#faf8f4" }}>
             <Stack direction={{ xs: "column", md: "row" }} spacing={1}>
               <TextField size="small" select label="Assessment" value={form.coursework} onChange={(e) => setForm({ ...form, coursework: e.target.value })} sx={{ minWidth: 220 }}>
                 {works.map((item) => <MenuItem key={item.id} value={item.id}>{item.title}</MenuItem>)}

@@ -234,7 +234,7 @@ const DashboardLayout = () => {
       sx={{
         height: "100dvh",
         overflow: "hidden",
-        background: "linear-gradient(130deg, var(--portal-sidebar-from) 0%, var(--portal-navy) 45%, var(--portal-primary) 100%)",
+        background: "var(--portal-bg)",
       }}
     >
       <Box
@@ -244,7 +244,7 @@ const DashboardLayout = () => {
           height: "100%",
           display: "flex",
           overflow: "hidden",
-          bgcolor: "rgba(243, 246, 252, 0.9)",
+          bgcolor: "var(--portal-bg)",
         }}
       >
         {isMobile ? (
@@ -262,13 +262,11 @@ const DashboardLayout = () => {
           <Box
             sx={{
               flexShrink: 0,
-              bgcolor: "color-mix(in srgb, var(--portal-header) 95%, black)",
+              bgcolor: "var(--portal-header)",
               color: "white",
-              px: { xs: 1.5, md: 2.4 },
-              py: 1.05,
-              borderBottom: "1px solid rgba(255,255,255,0.18)",
-              boxShadow: "0 10px 24px rgba(9, 24, 62, 0.24)",
-              backdropFilter: "blur(8px)",
+              px: { xs: 1.5, md: 2.2 },
+              py: 0.85,
+              borderBottom: "3px solid var(--portal-accent)",
             }}
           >
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: { xs: 0.8, md: 2 }, minWidth: 0 }}>
@@ -280,23 +278,13 @@ const DashboardLayout = () => {
                 ) : null}
                 <Typography
                   sx={{
-                    fontWeight: 900,
-                    lineHeight: 1.1,
-                    fontSize: { xs: "0.92rem", md: "1.28rem" },
+                    fontWeight: 800,
+                    lineHeight: 1.15,
+                    fontSize: { xs: "0.95rem", md: "1.15rem" },
                     overflow: "hidden",
                     textOverflow: "ellipsis",
-                    whiteSpace: { xs: "nowrap", md: "normal" },
-                    letterSpacing: "0.01em",
-                    background: "linear-gradient(92deg, #ffffff 0%, #dbeafe 45%, #93c5fd 100%)",
-                    WebkitBackgroundClip: "text",
-                    backgroundClip: "text",
-                    color: "transparent",
-                    textShadow: "0 0 18px rgba(147, 197, 253, 0.35)",
-                    "@keyframes titleGlowPulse": {
-                      "0%, 100%": { textShadow: "0 0 14px rgba(147, 197, 253, 0.25)" },
-                      "50%": { textShadow: "0 0 22px rgba(147, 197, 253, 0.45)" },
-                    },
-                    animation: "titleGlowPulse 4s ease-in-out infinite",
+                    whiteSpace: "nowrap",
+                    color: "#fff",
                   }}
                 >
                   {currentHeader.title}
@@ -311,11 +299,13 @@ const DashboardLayout = () => {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
                       "& .MuiOutlinedInput-root": {
-                        bgcolor: "rgba(255,255,255,0.12)",
-                        color: "white",
-                        "& fieldset": { borderColor: "rgba(255,255,255,0.25)" },
+                        bgcolor: "#fff",
+                        color: "var(--portal-ink)",
+                        borderRadius: "8px",
+                        "& fieldset": { borderColor: "transparent" },
                       },
-                      "& input": { color: "white", py: 0.6 },
+                      "& input": { color: "var(--portal-ink)", py: 0.55 },
+                      "& input::placeholder": { color: "#8a8172", opacity: 1 },
                     }}
                   />
                   {searchHits.length ? (
@@ -390,7 +380,7 @@ const DashboardLayout = () => {
                 </Menu>
                 <Stack direction="row" spacing={1} alignItems="center">
                   <IconButton onClick={openProfile} sx={{ p: 0.15 }}>
-                    <PersonAvatar src={avatarSrc} person={user} name={fullName} size={34} sx={{ bgcolor: "#11357f" }} />
+                    <PersonAvatar src={avatarSrc} person={user} name={fullName} size={34} sx={{ bgcolor: "rgba(255,255,255,0.18)", color: "#fff" }} />
                   </IconButton>
                   <Box sx={{ display: { xs: "none", md: "block" } }}>
                     <Stack direction="row" spacing={0.6} alignItems="center" sx={{ mb: 0.15 }}>
@@ -420,12 +410,11 @@ const DashboardLayout = () => {
                 display: "flex",
                 flexDirection: "column",
                 overflow: "hidden",
-                bgcolor: "rgba(255,255,255,0.78)",
-                backdropFilter: "blur(8px)",
-                border: "1px solid #e4eaf9",
+                bgcolor: "#fff",
+                border: "1px solid #e7e0d4",
                 p: { xs: 1, md: 1.1 },
                 borderRadius: 2,
-                boxShadow: "0 10px 24px rgba(11, 39, 98, 0.12)",
+                boxShadow: "none",
               }}
             >
               <Box sx={{ flex: 1, minHeight: 0, minWidth: 0, overflow: "auto", display: "flex", flexDirection: "column" }}>

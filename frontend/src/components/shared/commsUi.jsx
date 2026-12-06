@@ -3,9 +3,9 @@ import { Box, Stack, Typography } from "@mui/material";
 export const COMMS = {
   navy: "var(--portal-navy)",
   ink: "var(--portal-ink)",
-  line: "#d7e4f8",
-  wash: "#f5f8fd",
-  muted: "#64748b",
+  line: "#e7e0d4",
+  wash: "#faf8f4",
+  muted: "#6b6458",
   email: "var(--portal-primary)",
   chat: "var(--portal-primary)",
   whatsapp: "#0f766e",

@@ -731,7 +731,7 @@ const SubmitWorkPage = () => {
           </Alert>
           {(() => {
             const section = viewMode === "opening"
-              ? { key: "opening", title: "Open assessments", grouped: openingGrouped, tone: "#f8fbff", border: "#dbeafe" }
+              ? { key: "opening", title: "Open assessments", grouped: openingGrouped, tone: "#faf8f4", border: "#e7e0d4" }
               : { key: "closed", title: "Closed assessments", grouped: closedGrouped, tone: "#fff8f0", border: "#ffe0b2" };
             const isClosedView = section.key === "closed";
             return (
@@ -741,7 +741,7 @@ const SubmitWorkPage = () => {
                   {section.grouped.map(([courseTitle, items]) => {
                     const courseKey = `${section.key}-${courseTitle}`;
                     return (
-                      <Box key={`${section.title}-${courseTitle}`} sx={{ p: 1.1, borderRadius: 1.5, bgcolor: "#fff", border: "1px solid #dbeafe" }}>
+                      <Box key={`${section.title}-${courseTitle}`} sx={{ p: 1.1, borderRadius: 1.5, bgcolor: "#fff", border: "1px solid #e7e0d4" }}>
                         <Stack direction="row" justifyContent="space-between" alignItems="center">
                           <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#13377a" }}>{courseTitle}</Typography>
                           <IconButton size="small" onClick={() => toggleCourseSection(courseKey)}>
@@ -843,7 +843,7 @@ const SubmitWorkPage = () => {
                                           Deadline passed. No request was sent for this assessment.
                                         </Typography>
                                       ) : !submission && shouldAllotTopics(coursework) ? (
-                                        <Box sx={{ p: 1.1, borderRadius: 1.2, bgcolor: "#f8fbff", border: "1px solid #dbeafe" }}>
+                                        <Box sx={{ p: 1.1, borderRadius: 1.2, bgcolor: "#faf8f4", border: "1px solid #e7e0d4" }}>
                                           <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.4 }}>
                                             Waiting for your teacher to allot a topic
                                           </Typography>
@@ -854,7 +854,7 @@ const SubmitWorkPage = () => {
                                           </Typography>
                                         </Box>
                                       ) : !submission ? (
-                                        <Box sx={{ p: 1.2, borderRadius: 1.2, bgcolor: "#f8fbff", border: "1px solid #dbeafe" }}>
+                                        <Box sx={{ p: 1.2, borderRadius: 1.2, bgcolor: "#faf8f4", border: "1px solid #e7e0d4" }}>
                                           <Typography variant="body2" sx={{ fontWeight: 800, mb: 1 }}>Send request</Typography>
                                           <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
                                             Add the topic{allowsGroup(coursework) ? ", then pick a group or members" : ""}. You are included by default
@@ -937,7 +937,7 @@ const SubmitWorkPage = () => {
                                               </Box>
                                             </Collapse>
                                           </Box>
-                                          <Box sx={{ p: 1.2, borderRadius: 1.2, border: "1px dashed #93c5fd", bgcolor: "#f8fbff" }}>
+                                          <Box sx={{ p: 1.2, borderRadius: 1.2, border: "1px dashed #93c5fd", bgcolor: "#faf8f4" }}>
                                             <Typography variant="body2" sx={{ fontWeight: 800 }}>Upload work</Typography>
                                             <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
                                               Select multiple PDF, DOCX, ZIP or PPTX files at once. Max 25 MB each.

@@ -2,15 +2,15 @@
 
 :root {
   font-family: "Plus Jakarta Sans", Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-  --portal-primary: #2354c7;
-  --portal-secondary: #7c3aed;
-  --portal-navy: #102a5c;
-  --portal-ink: #13377a;
-  --portal-header: #1d4fbf;
-  --portal-sidebar-from: #0a183e;
-  --portal-sidebar-to: #112b68;
-  --portal-accent: #e8c77a;
-  --portal-bg: #eef3fb;
+  --portal-primary: #0f6b4c;
+  --portal-secondary: #9a6b2f;
+  --portal-navy: #14342c;
+  --portal-ink: #1a3d34;
+  --portal-header: #0e3d32;
+  --portal-sidebar-from: #ffffff;
+  --portal-sidebar-to: #f7f4ee;
+  --portal-accent: #e2b04a;
+  --portal-bg: #f4f1ea;
 }
 
 * {
@@ -43,11 +43,12 @@ a {
 }
 
 ::-webkit-scrollbar {
-  width: 10px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #8aa9e8 0%, #6f8fd5 100%);
+  background: #cfc6b6;
   border-radius: 999px;
 }
 
@@ -75,30 +76,9 @@ a {
   animation: appFadeIn 240ms ease-out;
 }
 
-.premium-heading {
-  background: linear-gradient(120deg, #1f4db8 0%, #6d28d9 48%, #0ea5e9 100%);
-  background-size: 220% 220%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: premiumShine 8s ease-in-out infinite;
-}
-
+.premium-heading,
 .premium-heading-soft {
-  background: linear-gradient(120deg, #13377a 0%, #2354c7 55%, #5b21b6 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-@keyframes premiumShine {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
+  color: var(--portal-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

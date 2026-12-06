@@ -15,8 +15,8 @@ const CompactTabs = ({ tabs = [], value, onChange }) => {
         width: "fit-content",
         maxWidth: "100%",
         flexWrap: "wrap",
-        bgcolor: "#eef4ff",
-        border: "1px solid #dbeafe",
+        bgcolor: "#faf8f4",
+        border: "1px solid #e7e0d4",
         gap: "2px",
         p: "2px",
         "& .MuiToggleButton-root": {
@@ -28,10 +28,10 @@ const CompactTabs = ({ tabs = [], value, onChange }) => {
           lineHeight: 1.4,
           border: "none",
           borderRadius: "6px !important",
-          color: "#35507c",
+          color: "var(--portal-ink)",
         },
         "& .Mui-selected": {
-          bgcolor: "#1d4fbf !important",
+          bgcolor: "var(--portal-primary) !important",
           color: "#fff !important",
         },
       }}

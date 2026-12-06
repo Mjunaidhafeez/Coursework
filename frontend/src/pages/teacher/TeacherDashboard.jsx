@@ -49,7 +49,7 @@ const TeacherDashboard = () => {
   }, []);
 
   const statCards = [
-    { label: "My Courses", value: stats.courses, accent: "#1d4fbf" },
+    { label: "My Courses", value: stats.courses, accent: "var(--portal-primary)" },
     { label: "My Open Assessment", value: stats.openCoursework, accent: "#2e7d32" },
     { label: "Pending Approvals", value: stats.pendingApprovals, accent: "#ef6c00" },
     { label: "Pending Gradings (Marked)", value: `${stats.pendingGrading} (${stats.marked})`, accent: "#6a1b9a", valueFontSize: "1.2rem" },

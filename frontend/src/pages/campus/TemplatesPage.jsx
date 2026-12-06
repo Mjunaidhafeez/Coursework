@@ -36,7 +36,7 @@ const TemplatesPage = () => {
   return (
     <ListingPage title="Assessment templates" icon={<ContentCopyRoundedIcon />} subtitle="Reuse a draft when creating new assessments">
       <Stack spacing={1.2}>
-        <Stack spacing={1} sx={{ p: 1.1, border: "1px solid #dbeafe", borderRadius: 2, bgcolor: "#f8fbff" }}>
+        <Stack spacing={1} sx={{ p: 1.1, border: "1px solid #e7e0d4", borderRadius: 2, bgcolor: "#faf8f4" }}>
           <TextField size="small" label="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
           <TextField size="small" multiline minRows={2} label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           <Stack direction="row" spacing={1}>

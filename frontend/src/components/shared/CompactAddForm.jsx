@@ -15,7 +15,7 @@ const CompactAddForm = ({
     variant="outlined"
     sx={{
       p: 0.55,
-      borderColor: "#dbeafe",
+      borderColor: "#e7e0d4",
       bgcolor: "#f8fbff",
     }}
   >

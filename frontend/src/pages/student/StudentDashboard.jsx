@@ -68,7 +68,7 @@ const StudentDashboard = () => {
     return courseworks.slice(0, 6);
   }, [courseworks]);
   const summaryCards = [
-    { label: "My Groups", value: stats.myGroups, accent: "#1565c0" },
+    { label: "My Groups", value: stats.myGroups, accent: "var(--portal-primary)" },
     { label: "My Courses", value: stats.courses, accent: "#2e7d32" },
     { label: "My Open Work", value: stats.openWork, accent: "#ef6c00" },
     { label: "My Pending Approvals", value: stats.pendingApprovals, accent: "#8e24aa" },
@@ -90,7 +90,7 @@ const StudentDashboard = () => {
       {activeTab === "overview" && (
         <Stack spacing={1.2}>
           <DashboardMetricGrid metrics={summaryCards} />
-          <Paper sx={{ p: 1.2, borderRadius: 2, border: "1px solid #ede9fe", bgcolor: "#faf9ff" }}>
+          <Paper sx={{ p: 1.2, borderRadius: 2, border: "1px solid #e7e0d4", bgcolor: "#fff" }}>
             <Typography className="premium-heading-soft" sx={{ fontWeight: 800, mb: 0.9 }}>My Open Work</Typography>
             <Stack spacing={0.7}>
               {latestOpenCoursework.length ? (
@@ -100,7 +100,7 @@ const StudentDashboard = () => {
                     sx={{
                       px: 1,
                       py: 0.8,
-                      border: "1px solid #e9d5ff",
+                      border: "1px solid #e7e0d4",
                       borderRadius: 1.2,
                       bgcolor: "#fff",
                     }}
@@ -126,12 +126,12 @@ const StudentDashboard = () => {
       )}
 
       {activeTab === "groups" && (
-        <Paper sx={{ p: 1.2, borderRadius: 2, border: "1px solid #dbeafe", bgcolor: "#f8fbff", minHeight: 210 }}>
+        <Paper sx={{ p: 1.2, borderRadius: 2, border: "1px solid #e7e0d4", bgcolor: "#fff", minHeight: 210 }}>
           <Typography className="premium-heading-soft" sx={{ fontWeight: 800, mb: 0.9 }}>My Groups</Typography>
           <Stack spacing={0.7}>
             {myGroups.length ? (
               myGroups.map((group) => (
-                <Paper key={group.id} variant="outlined" sx={{ p: 0.8, borderColor: "#bfdbfe", borderRadius: 1.3 }}>
+                <Paper key={group.id} variant="outlined" sx={{ p: 0.8, borderColor: "#e7e0d4", borderRadius: 1.3 }}>
                   <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.4 }}>
                     {group.name}
                   </Typography>
