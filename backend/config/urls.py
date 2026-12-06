@@ -64,12 +64,13 @@ elif not getattr(settings, "USE_S3", False):
 
 urlpatterns += [
     re_path(r"^site-static/(?P<path>.*)$", serve, {"document_root": settings.WEBSITE_DIST}),
+    re_path(r"^portal-static/(?P<path>.*)$", serve, {"document_root": settings.FRONTEND_DIST}),
     re_path(r"^login/?$", serve_spa(settings.FRONTEND_DIST), name="portal-login"),
     re_path(r"^admin/.*$", serve_spa(settings.FRONTEND_DIST), name="portal-admin"),
     re_path(r"^teacher/.*$", serve_spa(settings.FRONTEND_DIST), name="portal-teacher"),
     re_path(r"^student/.*$", serve_spa(settings.FRONTEND_DIST), name="portal-student"),
     re_path(
-        r"^(?!static/|media/|api/|django-admin/|site-static/).*$",
+        r"^(?!static/|media/|api/|django-admin/|site-static/|portal-static/).*$",
         serve_spa(settings.WEBSITE_DIST),
         name="website-spa",
     ),
