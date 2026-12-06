@@ -1341,30 +1341,8 @@ const SubmissionsPage = () => {
     return map;
   }, [courses]);
   const approvalSheet = useMemo(() => {
-    const headers = [
-      "Sr #",
-      "Window",
-      "Semester",
-      "Course",
-      "Teacher",
-      "Assessment",
-      "Type",
-      "Mode",
-      "Due",
-      "Name",
-      "Group",
-      "Members",
-      "Roll no",
-      "Date/time",
-      "Status",
-      "Late",
-      "Marks",
-      "Max marks",
-      "File",
-      "Topic",
-      "Feedback",
-    ];
-    const rows = displayRows.map((item, idx) => {
+    const headers = ["Sr #", "Name", "Roll no", "Date/time", "Status", "Late", "Marks", "Max marks", "Topic"];
+    const entries = displayRows.map((item) => {
       const coursework = courseworkById[String(item.coursework)];
       const courseId = String(coursework?.course || "");
       const course = courses.find((row) => String(row.id) === courseId);
@@ -1372,71 +1350,28 @@ const SubmissionsPage = () => {
       const submissionId = getPrimarySubmissionId(item);
       const feedbackRow = feedbackBySubmission[String(submissionId)] || {};
       const marks = feedbackRow.marks ?? item.obtained_marks;
-      const files = item.submitted_files || [];
-      const fileLabel = files.length
-        ? files.map((file) => file.file_name || file.title || file.original_name).filter(Boolean).join("; ")
-        : hasSubmissionFile(item)
-          ? "Yes"
-          : "No";
-      return [
-        idx + 1,
-        isAssessmentOpen(coursework) ? "Open" : "Closed",
-        course?.semester_name || (course?.semester_number ? `Semester ${course.semester_number}` : "-"),
-        courseNameById[courseId] || "-",
-        courseTeacherById[courseId] || "-",
-        item.coursework_title || coursework?.title || "-",
-        typeFilterOptions.find((option) => option.value === normalizeCourseworkType(coursework?.coursework_type))?.label || coursework?.coursework_type || "-",
-        SUBMISSION_TYPE_OPTIONS.find((option) => option.value === coursework?.submission_type)?.label || coursework?.submission_type || "-",
-        coursework?.deadline ? formatDate(coursework.deadline) : "No due date",
-        item.student_name || "-",
-        item.group_name || "-",
-        item.group ? getRowMemberCount(item, groupsById) : "-",
-        item.student_roll_no || "-",
-        submittedAt ? formatDate(submittedAt) : "-",
-        STATUS_CHIP[getStudentStatus(item)]?.label || "Waiting",
-        item.is_late ? "Late" : "On time",
-        formatMarks(marks),
-        formatMarks(coursework?.max_marks),
-        fileLabel,
-        item.topic || "-",
-        item.is_topic_not_submitted ? "Awaiting" : feedbackRow.feedback || "-",
-      ];
+      return {
+        cells: [
+          item.student_name || "-",
+          item.student_roll_no || "-",
+          submittedAt ? formatDate(submittedAt) : "-",
+          STATUS_CHIP[getStudentStatus(item)]?.label || "Waiting",
+          item.is_late ? "Late" : "On time",
+          formatMarks(marks),
+          formatMarks(coursework?.max_marks),
+          item.topic || "-",
+        ],
+        detail: {
+          semester: course?.semester_name || (course?.semester_number ? `Semester ${course.semester_number}` : "-"),
+          course: courseNameById[courseId] || "-",
+          teacher: courseTeacherById[courseId] || "-",
+          type: typeFilterOptions.find((option) => option.value === normalizeCourseworkType(coursework?.coursework_type))?.label || coursework?.coursework_type || "-",
+        },
+      };
     });
-    const filterBits = [
-      viewMode === "closed" ? "Window: Closed" : "Window: Open",
-      search.trim() ? `Search: ${search.trim()}` : "",
-      selectedSemesterIds.length
-        ? `Semesters: ${semesterFilterOptions.filter((item) => selectedSemesterIds.includes(item.value)).map((item) => item.label).join(", ")}`
-        : "",
-      selectedCourseIds.length
-        ? `Courses: ${courseFilterOptions.filter((item) => selectedCourseIds.includes(item.value)).map((item) => item.label).join(", ")}`
-        : "All courses",
-      selectedTeacherNames.length ? `Teachers: ${selectedTeacherNames.join(", ")}` : "",
-      selectedAssessmentIds.length
-        ? `Assessments: ${assessmentFilterOptions.filter((item) => selectedAssessmentIds.includes(item.value)).map((item) => item.label).join(", ")}`
-        : "Visible assessments",
-      selectedTypeFilters.length
-        ? `Type: ${typeFilterOptions.filter((item) => selectedTypeFilters.includes(item.value)).map((item) => item.label).join(", ")}`
-        : "",
-      selectedModeFilters.length
-        ? `Mode: ${SUBMISSION_TYPE_OPTIONS.filter((item) => selectedModeFilters.includes(item.value)).map((item) => item.label).join(", ")}`
-        : "",
-      selectedGroupIds.length
-        ? `Groups: ${groupFilterOptions.filter((item) => selectedGroupIds.includes(item.value)).map((item) => item.label).join(", ")}`
-        : "",
-      selectedStatusFilters.length
-        ? `Status: ${STUDENT_STATUS_OPTIONS.filter((item) => selectedStatusFilters.includes(item.value)).map((item) => item.label).join(", ")}`
-        : "All statuses",
-      selectedFileFilters.length ? `File: ${selectedFileFilters.join(", ")}` : "",
-      selectedLateFilters.length ? `Late: ${selectedLateFilters.join(", ")}` : "",
-      selectedTopicFilters.length ? `Topic: ${selectedTopicFilters.join(", ")}` : "",
-      `Exported ${new Date().toLocaleString()}`,
-      `Rows: ${rows.length}`,
-    ].filter(Boolean);
     return {
       headers,
-      rows,
-      subtitle: filterBits.join(" · "),
+      entries,
       filePrefix: `${isAdminApprovalsView ? "admin" : "teacher"}-approvals-${viewMode === "closed" ? "closed" : "open"}`,
     };
   }, [
@@ -1446,42 +1381,36 @@ const SubmissionsPage = () => {
     courseNameById,
     courseTeacherById,
     feedbackBySubmission,
-    groupsById,
-    search,
-    viewMode,
-    selectedCourseIds,
-    selectedAssessmentIds,
-    selectedGroupIds,
-    selectedStatusFilters,
-    selectedSemesterIds,
-    selectedTeacherNames,
-    selectedTypeFilters,
-    selectedModeFilters,
-    selectedFileFilters,
-    selectedLateFilters,
-    selectedTopicFilters,
-    courseFilterOptions,
-    assessmentFilterOptions,
-    groupFilterOptions,
-    semesterFilterOptions,
     typeFilterOptions,
+    viewMode,
     isAdminApprovalsView,
   ]);
   const exportApprovals = (kind, onlySelected = false) => {
-    const rows = onlySelected
-      ? approvalSheet.rows.filter((_, idx) => selectedSubmissionIds[getRowSelectKey(displayRows[idx], idx)])
-      : approvalSheet.rows;
-    if (!rows.length) {
+    const entries = onlySelected
+      ? approvalSheet.entries.filter((_, idx) => selectedSubmissionIds[getRowSelectKey(displayRows[idx], idx)])
+      : approvalSheet.entries;
+    if (!entries.length) {
       notify(onlySelected ? "Select rows to export" : "Nothing to export in this view", "warning");
       return;
     }
+    const headingValue = (key) => {
+      const values = [...new Set(entries.map((entry) => entry.detail[key]).filter((value) => value && value !== "-"))];
+      return values.length ? values.join(", ") : "-";
+    };
+    const subtitle = [
+      `Semester: ${headingValue("semester")}`,
+      `Course: ${headingValue("course")}`,
+      `Teacher: ${headingValue("teacher")}`,
+      `Type: ${headingValue("type")}`,
+      onlySelected ? "Selected only" : "",
+    ].filter(Boolean).join(" · ");
     exportTable({
       kind,
       filePrefix: onlySelected ? `${approvalSheet.filePrefix}-selected` : approvalSheet.filePrefix,
       title: "Assessment Approvals",
-      subtitle: onlySelected ? `${approvalSheet.subtitle} · Selected only` : approvalSheet.subtitle,
+      subtitle,
       headers: approvalSheet.headers,
-      rows,
+      rows: entries.map((entry, idx) => [idx + 1, ...entry.cells]),
     });
   };
   const selectedRows = useMemo(
