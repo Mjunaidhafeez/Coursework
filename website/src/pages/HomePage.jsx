@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
+import CampusStory from "../components/CampusStory";
+import PhotoLightbox from "../components/PhotoLightbox";
 import { useSite } from "../context/SiteContext";
 import { itemImages } from "../utils/media";
 
@@ -13,6 +16,7 @@ const HomePage = () => {
   const vc = site.pages?.vc || {};
   const flags = site.page_flags || {};
   const counts = site.counts || {};
+  const [photo, setPhoto] = useState(null);
 
   return (
     <div>
@@ -96,23 +100,15 @@ const HomePage = () => {
         </section>
       ) : null}
       {flags.activities !== false && latestActivities.length ? (
-        <section className="site-wrap site-section">
+        <section className="site-wrap site-wide site-section">
           <div className="section-head">
             <h2>Student activities</h2>
             <Link to="/activities">Daily posts</Link>
           </div>
-          <div className="card-grid">
-            {latestActivities.map((item) => {
-              const cover = itemImages(item)[0];
-              return (
-                <Link key={item.id} to="/activities" className="card">
-                  {cover ? <img src={cover} alt="" className="card-media" /> : null}
-                  <p className="meta">{item.posted_on}</p>
-                  <h3>{item.title}</h3>
-                  <p>{item.body ? `${item.body.slice(0, 120)}…` : ""}</p>
-                </Link>
-              );
-            })}
+          <div className="story-list">
+            {latestActivities.map((item, index) => (
+              <CampusStory key={item.id} item={item} featured={index === 0} onOpen={setPhoto} />
+            ))}
           </div>
         </section>
       ) : null}
@@ -158,6 +154,7 @@ const HomePage = () => {
           </div>
         </section>
       ) : null}
+      <PhotoLightbox photo={photo} onClose={() => setPhoto(null)} />
     </div>
   );
 };

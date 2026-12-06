@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 
 import PageBanner from "../components/PageBanner";
+import PhotoLightbox from "../components/PhotoLightbox";
 import { useSite } from "../context/SiteContext";
 
 const GalleryPage = () => {
@@ -36,12 +37,7 @@ const GalleryPage = () => {
           <p className="empty-note">Photos will appear here once the university office publishes the gallery.</p>
         )}
       </div>
-      {open ? (
-        <button type="button" className="lightbox" onClick={() => setOpen(null)}>
-          <img src={open.image_url} alt={open.title || open.album} />
-          {open.title ? <span>{open.title}</span> : null}
-        </button>
-      ) : null}
+      <PhotoLightbox photo={open ? { url: open.image_url, title: open.title || open.album } : null} onClose={() => setOpen(null)} />
     </div>
   );
 };
