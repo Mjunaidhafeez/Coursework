@@ -85,8 +85,8 @@ const SiteLayout = () => {
               {site.tagline ? <em>{site.tagline}</em> : null}
             </span>
           </Link>
-          <button className="site-menu-btn" type="button" onClick={() => setOpen((v) => !v)} aria-label="Menu">
-            {open ? "Close" : "Menu"}
+          <button className="site-menu-btn" type="button" onClick={() => setOpen((v) => !v)} aria-label="Menu" aria-expanded={open}>
+            <span aria-hidden="true" />
           </button>
         </div>
         <div className={`site-nav-strip ${open ? "is-open" : ""}`}>
