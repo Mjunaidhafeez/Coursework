@@ -10,11 +10,14 @@ const unique = (rows, key) =>
 
 const fieldLabel = (allLabel) => String(allLabel || "").replace(/^All\s+/i, "");
 
-const DirectoryFilters = ({ rows, fields, values, onChange, onReset }) => {
+const DirectoryFilters = ({ rows, fields, values, onChange, onReset, countLabel = "" }) => {
   const active = fields.some((field) => values[field.key] && values[field.key] !== "All");
   return (
     <div className="filter-bar">
-      <p className="filter-bar-label">Filter</p>
+      <div className="filter-bar-head">
+        <p className="filter-bar-label">Filter</p>
+        {countLabel ? <p className="filter-count">{countLabel}</p> : null}
+      </div>
       <div className="filter-bar-fields">
         {fields.map((field) => (
           <label key={field.key} className="filter-field">

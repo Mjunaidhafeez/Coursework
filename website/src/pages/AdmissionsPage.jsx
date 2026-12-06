@@ -6,7 +6,7 @@ const AdmissionsPage = () => {
   const admissions = site.pages?.admissions || {};
   return (
     <div>
-      <PageBanner kicker="Join us" title={admissions.title || "Admissions"} intro={admissions.intro} image={admissions.background_url} />
+      <PageBanner kicker="Join us" title={admissions.title || "Admissions"} intro={admissions.intro} image={admissions.background_url} place="admissions" />
       <div className="site-wrap site-section">
         <div className="card-grid">
           {(admissions.steps || []).map((item) => (

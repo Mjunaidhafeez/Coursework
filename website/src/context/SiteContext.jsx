@@ -37,6 +37,7 @@ const FALLBACK = {
   students: [],
   groups: [],
   activities: [],
+  activity_places: [],
   counts: { students: 0, faculty: 0, programmes: 0 },
 };
 

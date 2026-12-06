@@ -1,3 +1,19 @@
+ACTIVITY_PLACES = [
+    {"key": "about", "label": "University"},
+    {"key": "vc", "label": "Leadership"},
+    {"key": "programs", "label": "Programmes"},
+    {"key": "admissions", "label": "Admissions"},
+    {"key": "teachers", "label": "Faculty"},
+    {"key": "students", "label": "Students"},
+    {"key": "alumni", "label": "Alumni"},
+    {"key": "results", "label": "Results"},
+    {"key": "campus", "label": "Campus life"},
+    {"key": "scholarships", "label": "Scholarships"},
+    {"key": "why", "label": "Why us"},
+    {"key": "gallery", "label": "Gallery"},
+]
+
+
 PAGE_CATALOG = [
     {"key": "home", "label": "Home", "path": "/"},
     {"key": "about", "label": "About", "path": "/about"},

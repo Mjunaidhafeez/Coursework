@@ -15,7 +15,7 @@ const GalleryPage = () => {
 
   return (
     <div>
-      <PageBanner kicker="Campus" title={page.title || "Gallery"} intro={page.intro} image={page.background_url} />
+      <PageBanner kicker="Campus" title={page.title || "Gallery"} intro={page.intro} image={page.background_url} place="gallery" />
       <div className="site-wrap site-section">
         <div className="album-row">
           {albums.map((name) => (

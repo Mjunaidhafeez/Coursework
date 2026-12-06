@@ -20,7 +20,7 @@ const emptyTeacher = { name: "", designation: "", department: "", degrees: "", b
 const emptyAlumni = { name: "", batch: "", program: "", current_role: "", story: "", photo_url: "", published: true };
 const emptyResult = { student_name: "", roll_no: "", program: "", year: "", grade: "", marks: "", teacher_names: "", degrees: "", photo_url: "", published: true };
 const emptyStudent = { name: "", roll_no: "", semester: "", class_name: "", note: "", photo_url: "", published: true };
-const emptyActivity = { title: "", body: "", image_url: "", image_urls: [], posted_on: "", semester: "", class_name: "", published: true };
+const emptyActivity = { title: "", body: "", image_url: "", image_urls: [], posted_on: "", semester: "", class_name: "", places: [], published: true };
 
 const TABS = [
   { value: "brand", label: "Brand" },
@@ -654,6 +654,26 @@ const WebsiteCmsPage = () => {
               <TextField size="small" type="date" label="Date" InputLabelProps={{ shrink: true }} value={activity.posted_on} onChange={(e) => setActivity({ ...activity, posted_on: e.target.value })} />
               <TextField size="small" label="Semester (optional)" value={activity.semester} onChange={(e) => setActivity({ ...activity, semester: e.target.value })} />
               <TextField size="small" label="Class (optional)" value={activity.class_name} onChange={(e) => setActivity({ ...activity, class_name: e.target.value })} />
+              <Typography variant="body2" color="text.secondary">Show this activity on</Typography>
+              <Stack direction="row" spacing={0.6} useFlexGap flexWrap="wrap">
+                {(form.activity_places || []).map((place) => {
+                  const on = (activity.places || []).includes(place.key);
+                  return (
+                    <Chip
+                      key={place.key}
+                      label={place.label}
+                      color={on ? "primary" : "default"}
+                      variant={on ? "filled" : "outlined"}
+                      onClick={() =>
+                        setActivity((prev) => ({
+                          ...prev,
+                          places: on ? (prev.places || []).filter((key) => key !== place.key) : [...(prev.places || []), place.key],
+                        }))
+                      }
+                    />
+                  );
+                })}
+              </Stack>
               <TextField size="small" multiline minRows={3} label="What happened" value={activity.body} onChange={(e) => setActivity({ ...activity, body: e.target.value })} />
               <CmsMediaField
                 urls={activityImages}
@@ -674,7 +694,7 @@ const WebsiteCmsPage = () => {
                 rows={lists.activities}
                 titleOf={(item) => `${item.posted_on || ""} · ${item.title}`}
                 imageOf={(item) => item.image_url || item.image_urls?.[0]}
-                onEdit={(item) => setActivity({ ...emptyActivity, ...item, image_urls: item.image_urls || [], posted_on: item.posted_on || "" })}
+                onEdit={(item) => setActivity({ ...emptyActivity, ...item, image_urls: item.image_urls || [], posted_on: item.posted_on || "", places: item.places || [] })}
                 onToggle={(item) => togglePublished(ENDPOINTS.websiteActivities, item)}
                 onRemove={(id) => removeRow(ENDPOINTS.websiteActivities, id)}
               />

@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 
+import { useSearchParams } from "react-router-dom";
+
+import { PlaceChips } from "../components/ActivityPlaces";
 import PhotoLightbox from "../components/PhotoLightbox";
 import { useSite } from "../context/SiteContext";
-import { activityFrames } from "../utils/media";
+import { activitiesForPlace, activityFrames, usedPlaces } from "../utils/media";
 
 const SLIDE_MS = 4200;
 
@@ -10,21 +13,24 @@ const ActivitiesPage = () => {
   const { site } = useSite();
   const page = site.pages?.activities || {};
   const rows = site.activities || [];
+  const [params] = useSearchParams();
   const semesters = useMemo(() => ["All", ...new Set(rows.map((item) => item.semester).filter(Boolean))], [rows]);
+  const placeOptions = useMemo(() => usedPlaces(rows, site.activity_places || []), [rows, site.activity_places]);
   const [semester, setSemester] = useState("All");
+  const [place, setPlace] = useState(params.get("place") || "All");
   const [frameIndex, setFrameIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [photo, setPhoto] = useState(null);
   const visible = useMemo(
-    () => rows.filter((item) => semester === "All" || item.semester === semester),
-    [rows, semester]
+    () => activitiesForPlace(rows, place).filter((item) => semester === "All" || item.semester === semester),
+    [rows, semester, place]
   );
   const frames = useMemo(() => activityFrames(visible), [visible]);
   const frame = frames[frameIndex] || null;
 
   useEffect(() => {
     setFrameIndex(0);
-  }, [semester]);
+  }, [semester, place]);
 
   useEffect(() => {
     if (paused || photo || frames.length < 2) return undefined;
@@ -32,7 +38,7 @@ const ActivitiesPage = () => {
       setFrameIndex((current) => (current + 1) % frames.length);
     }, SLIDE_MS);
     return () => window.clearInterval(timer);
-  }, [paused, photo, frames.length, semester]);
+  }, [paused, photo, frames.length, semester, place]);
 
   const step = (direction) => {
     if (!frames.length) return;
@@ -58,6 +64,7 @@ const ActivitiesPage = () => {
                 {name === "All" ? "All posts" : name}
               </button>
             ))}
+            <PlaceChips places={placeOptions} value={place} onChange={setPlace} />
           </div>
           <p className="reel-count">{frames.length ? `${frameIndex + 1} / ${frames.length}` : page.title || "Activities"}</p>
         </div>

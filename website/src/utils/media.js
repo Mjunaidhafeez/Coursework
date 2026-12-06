@@ -23,6 +23,14 @@ export const activityFrames = (rows = []) =>
     }));
   });
 
+export const activitiesForPlace = (rows = [], place = "All") => {
+  if (!place || place === "All") return rows;
+  return rows.filter((item) => (item.places || []).includes(place));
+};
+
+export const usedPlaces = (rows = [], catalog = []) =>
+  catalog.filter((place) => rows.some((item) => (item.places || []).includes(place.key)));
+
 export const activityPhotoSlides = (rows, limit = 60) =>
   activityFrames(rows)
     .filter((frame) => frame.url)

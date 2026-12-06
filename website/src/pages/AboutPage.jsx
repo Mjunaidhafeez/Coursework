@@ -12,7 +12,7 @@ const AboutPage = () => {
   ];
   return (
     <div>
-      <PageBanner kicker="About" title={about.title || "About"} intro={about.mission} image={about.background_url} />
+      <PageBanner kicker="About" title={about.title || "About"} intro={about.mission} image={about.background_url} place="about" />
       <div className="site-wrap site-section">
         <p className="prose">{about.history}</p>
         <div className="card-grid" style={{ marginTop: 28 }}>

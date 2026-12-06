@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
+import { PlaceChips } from "../components/ActivityPlaces";
 import PhotoLightbox from "../components/PhotoLightbox";
 import PhotoStage from "../components/PhotoStage";
 import { useSite } from "../context/SiteContext";
-import { activityPhotoSlides, campusPhotoUrls, itemImages } from "../utils/media";
+import { activitiesForPlace, activityPhotoSlides, campusPhotoUrls, itemImages, usedPlaces } from "../utils/media";
 
 const HomePage = () => {
   const { site } = useSite();
@@ -16,9 +17,12 @@ const HomePage = () => {
   const flags = site.page_flags || {};
   const counts = site.counts || {};
   const [photo, setPhoto] = useState(null);
+  const [place, setPlace] = useState("All");
+  const activityRows = flags.activities === false ? [] : site.activities || [];
+  const placeOptions = useMemo(() => usedPlaces(activityRows, site.activity_places || []), [activityRows, site.activity_places]);
   const activitySlides = useMemo(
-    () => (flags.activities === false ? [] : activityPhotoSlides(site.activities)),
-    [flags.activities, site.activities]
+    () => activityPhotoSlides(activitiesForPlace(activityRows, place)),
+    [activityRows, place]
   );
   const campusSlides = useMemo(
     () => campusPhotoUrls(site, home.background_url).map((url) => ({ url })),
@@ -50,6 +54,9 @@ const HomePage = () => {
                 {site.login_label || "Login"}
               </a>
             ) : null}
+          </div>
+          <div className="album-row hero-places">
+            <PlaceChips places={placeOptions} value={place} onChange={setPlace} tone="on-hero" />
           </div>
         </div>
       </section>

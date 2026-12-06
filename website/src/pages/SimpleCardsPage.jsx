@@ -6,7 +6,7 @@ const SimpleCardsPage = ({ pageKey, kicker }) => {
   const page = site.pages?.[pageKey] || {};
   return (
     <div>
-      <PageBanner kicker={kicker} title={page.title} intro={page.intro} image={page.background_url} />
+      <PageBanner kicker={kicker} title={page.title} intro={page.intro} image={page.background_url} place={pageKey} />
       <div className="site-wrap site-section">
         <div className="card-grid">
           {(page.items || []).map((item) => (

@@ -6,7 +6,7 @@ const ResultsPage = () => {
   const page = site.pages?.results || {};
   return (
     <div>
-      <PageBanner kicker="Achievement" title={page.title || "Results"} intro={page.intro} image={page.background_url} />
+      <PageBanner kicker="Achievement" title={page.title || "Results"} intro={page.intro} image={page.background_url} place="results" />
       <div className="site-wrap site-section">
         <div className="result-grid">
           {(site.results || []).map((item) => (

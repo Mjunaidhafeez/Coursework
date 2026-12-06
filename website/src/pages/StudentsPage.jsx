@@ -47,16 +47,16 @@ const StudentsPage = () => {
 
   return (
     <div>
-      <PageBanner kicker="Directory" title={page.title || "Students"} intro={page.intro} image={page.background_url} />
+      <PageBanner kicker="Directory" title={page.title || "Students"} intro={page.intro} image={page.background_url} place="students" />
       <div className="site-wrap site-section">
         <DirectoryFilters
           rows={rows}
           fields={FILTERS}
           values={filters}
+          countLabel={`${visible.length} student${visible.length === 1 ? "" : "s"}`}
           onChange={(key, value) => setFilters((prev) => ({ ...prev, [key]: value }))}
           onReset={() => setFilters(emptyFilters)}
         />
-        <p className="meta">{visible.length} student{visible.length === 1 ? "" : "s"}</p>
         <div className="people-grid people-grid-compact">
           {pagedStudents.map((item) => (
             <CompactPersonRow

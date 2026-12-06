@@ -155,6 +155,7 @@ class WebsiteActivity(TimeStampedModel):
     posted_on = models.DateField(default=timezone.now)
     semester = models.CharField(max_length=40, blank=True)
     class_name = models.CharField(max_length=160, blank=True)
+    places = models.JSONField(default=list, blank=True)
     published = models.BooleanField(default=True)
 
     class Meta:

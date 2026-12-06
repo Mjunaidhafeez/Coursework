@@ -18,7 +18,7 @@ from apps.common.models import Conversation
 from apps.common.notify import push_notifications
 from apps.common.uploads import cloudinary_enabled, media_field_url, upload_to_cloudinary, validate_upload
 
-from .defaults import DEFAULT_PAGES, PAGE_CATALOG, default_page_flags
+from .defaults import ACTIVITY_PLACES, DEFAULT_PAGES, PAGE_CATALOG, default_page_flags
 from .directory import merged_directory, portal_counts
 from .media import collected_images, public_media_url
 from .models import (
@@ -72,6 +72,15 @@ def _public_images(request, item):
     return [public_media_url(request, url) for url in collected_images(getattr(item, "image_url", ""), extras)]
 
 
+def _clean_places(validated):
+    if "places" not in validated:
+        return validated
+    allowed = {item["key"] for item in ACTIVITY_PLACES}
+    raw = validated.get("places") or []
+    validated["places"] = [key for key in raw if key in allowed] if isinstance(raw, list) else []
+    return validated
+
+
 def _apply_image_lists(validated):
     if "image_url" not in validated and "image_urls" not in validated:
         return validated
@@ -122,6 +131,7 @@ def _public_payload(request=None):
         "youtube": row.youtube,
         "page_flags": flags,
         "page_catalog": PAGE_CATALOG,
+        "activity_places": ACTIVITY_PLACES,
         "nav": build_nav(pages, flags),
         "pages": pages,
         "announcements": [_announcement_public(request, item) for item in WebsiteAnnouncement.objects.filter(published=True)[:24]],
@@ -203,6 +213,7 @@ def _activity_public(request, item):
         "posted_on": item.posted_on,
         "semester": item.semester,
         "class_name": item.class_name,
+        "places": list(item.places or []),
     }
 
 
@@ -451,13 +462,13 @@ class ActivityViewSet(viewsets.ModelViewSet):
         class S(serializers.ModelSerializer):
             class Meta:
                 model = WebsiteActivity
-                fields = ["id", "title", "body", "image_url", "image_urls", "posted_on", "semester", "class_name", "published"]
+                fields = ["id", "title", "body", "image_url", "image_urls", "posted_on", "semester", "class_name", "places", "published"]
 
             def create(self, validated_data):
-                return super().create(_apply_image_lists(validated_data))
+                return super().create(_clean_places(_apply_image_lists(validated_data)))
 
             def update(self, instance, validated_data):
-                return super().update(instance, _apply_image_lists(validated_data))
+                return super().update(instance, _clean_places(_apply_image_lists(validated_data)))
 
         return S
 
