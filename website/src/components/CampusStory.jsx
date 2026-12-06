@@ -13,20 +13,13 @@ const CampusStory = ({ item, featured = false, onOpen }) => {
       {cover ? (
         <button type="button" className="story-stage" onClick={openCover}>
           <img src={cover} alt="" />
-          <span className="story-caption">
-            <span className="story-kicker">{[item.posted_on, place].filter(Boolean).join(" · ")}</span>
-            <strong>{item.title}</strong>
-          </span>
         </button>
       ) : (
-        <div className="story-stage is-empty">
-          <span className="story-caption">
-            <span className="story-kicker">{[item.posted_on, place].filter(Boolean).join(" · ")}</span>
-            <strong>{item.title}</strong>
-          </span>
-        </div>
+        <div className="story-stage is-empty" />
       )}
-      <div className="story-copy">
+      <div className="story-panel">
+        <p className="story-kicker">{[item.posted_on, place].filter(Boolean).join(" · ")}</p>
+        <h2>{item.title}</h2>
         {item.body ? <p className="letter">{item.body}</p> : null}
         {photos.length > 1 ? (
           <div className="story-film">
