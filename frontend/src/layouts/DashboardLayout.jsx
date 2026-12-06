@@ -6,7 +6,6 @@ import {
   Badge,
   Box,
   Button,
-  Chip,
   Dialog,
   DialogActions,
   DialogContent,
@@ -67,7 +66,6 @@ const DashboardLayout = () => {
   const currentHeader = { title: headerFor(user?.role) };
   const showMessages = isModuleOn(user?.role, "messages");
   const greeting = getTimeGreeting();
-  const GreetingIcon = greeting.Icon;
   const fullName = user?.full_name || `${user?.first_name || ""} ${user?.last_name || ""}`.trim() || user?.username || "User";
   const avatarSrc = user?.avatar
     ? `${user.avatar}${String(user.avatar).includes("?") ? "&" : "?"}v=${user?.avatar_cache_key || 1}`
@@ -269,18 +267,18 @@ const DashboardLayout = () => {
               borderBottom: "3px solid var(--portal-accent)",
             }}
           >
-            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: { xs: 0.8, md: 2 }, minWidth: 0 }}>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, minWidth: 0 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, minWidth: 0, minHeight: 52 }}>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, minWidth: 0, flex: 1 }}>
                 {isMobile ? (
-                  <IconButton onClick={() => setNavOpen(true)} sx={{ color: "white", p: 0.5 }} title="Menu">
+                  <IconButton onClick={() => setNavOpen(true)} sx={{ color: "white", p: 0.5 }} aria-label="Menu">
                     <MenuRoundedIcon />
                   </IconButton>
                 ) : null}
                 <Typography
                   sx={{
                     fontWeight: 800,
-                    lineHeight: 1.15,
-                    fontSize: { xs: "0.95rem", md: "1.15rem" },
+                    lineHeight: 1.2,
+                    fontSize: { xs: "0.95rem", md: "1.05rem" },
                     overflow: "hidden",
                     textOverflow: "ellipsis",
                     whiteSpace: "nowrap",
@@ -290,10 +288,11 @@ const DashboardLayout = () => {
                   {currentHeader.title}
                 </Typography>
               </Box>
-              <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 0.4, md: 1.5 }, flexShrink: 0 }}>
-                <Box sx={{ position: "relative", display: { xs: "none", md: "block" }, minWidth: 220 }}>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 0.25, flexShrink: 0 }}>
+                <Box sx={{ position: "relative", display: { xs: "none", lg: "block" }, width: 220, mr: 0.5 }}>
                   <TextField
                     size="small"
+                    fullWidth
                     placeholder="Search courses, assessments..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -318,7 +317,6 @@ const DashboardLayout = () => {
                     </Paper>
                   ) : null}
                 </Box>
-                <Chip label={(user?.role || "").replace("_", " ")} size="small" sx={{ display: { xs: "none", sm: "inline-flex" }, bgcolor: "white", color: "var(--portal-header)" }} />
                 {showMessages ? (
                 <IconButton
                   onClick={() => {
@@ -330,14 +328,14 @@ const DashboardLayout = () => {
                     if (path) navigate(path);
                   }}
                   sx={{ color: "white" }}
-                  title="Messages"
+                  aria-label="Messages"
                 >
                   <Badge badgeContent={messageUnread} color="error">
                     <ChatBubbleOutlineRoundedIcon />
                   </Badge>
                 </IconButton>
                 ) : null}
-                <IconButton onClick={openNotifications} sx={{ color: "white" }}>
+                <IconButton onClick={openNotifications} sx={{ color: "white" }} aria-label="Notifications">
                   <Badge badgeContent={unreadCount} color="error">
                     <NotificationsNoneRoundedIcon />
                   </Badge>
@@ -348,7 +346,7 @@ const DashboardLayout = () => {
                   onClose={closeNotifications}
                   anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
                   transformOrigin={{ vertical: "top", horizontal: "right" }}
-                  PaperProps={{ sx: { width: { xs: "min(360px, calc(100vw - 24px))", sm: 360 }, p: 1 } }}
+                  PaperProps={{ sx: { width: { xs: "min(360px, calc(100vw - 24px))", sm: 360 }, p: 1, mt: 1 } }}
                 >
                   <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ px: 1, pt: 0.5, pb: 1 }}>
                     <Typography sx={{ fontWeight: 700 }}>Notifications</Typography>
@@ -378,24 +376,18 @@ const DashboardLayout = () => {
                     </Typography>
                   )}
                 </Menu>
-                <Stack direction="row" spacing={1} alignItems="center">
-                  <IconButton onClick={openProfile} sx={{ p: 0.15 }}>
-                    <PersonAvatar src={avatarSrc} person={user} name={fullName} size={34} sx={{ bgcolor: "rgba(255,255,255,0.18)", color: "#fff" }} />
-                  </IconButton>
-                  <Box sx={{ display: { xs: "none", md: "block" } }}>
-                    <Stack direction="row" spacing={0.6} alignItems="center" sx={{ mb: 0.15 }}>
-                      <GreetingIcon sx={{ fontSize: 16, color: "#fde68a" }} />
-                      <Typography sx={{ fontSize: "0.74rem", fontWeight: 700, letterSpacing: "0.02em", opacity: 0.95 }}>
-                        {greeting.label}
-                      </Typography>
-                    </Stack>
-                    <Typography sx={{ fontSize: "0.9rem", fontWeight: 700, lineHeight: 1.15 }}>
-                      Welcome {fullName}
-                    </Typography>
-                    <Typography sx={{ fontSize: "0.75rem", opacity: 0.82 }}>@{user?.username}</Typography>
-                  </Box>
-                </Stack>
-                <Button variant="contained" color="inherit" onClick={logout} sx={{ color: "var(--portal-header)", fontWeight: 700, minWidth: { xs: 0, md: 64 }, px: { xs: 1, md: 2 }, fontSize: { xs: 12, md: 14 } }}>
+                <IconButton onClick={openProfile} sx={{ p: 0.25, ml: 0.5 }} aria-label="Profile">
+                  <PersonAvatar src={avatarSrc} person={user} name={fullName} size={34} sx={{ bgcolor: "rgba(255,255,255,0.18)", color: "#fff" }} />
+                </IconButton>
+                <Box sx={{ display: { xs: "none", md: "block" }, maxWidth: 180, mr: 0.5 }}>
+                  <Typography sx={{ fontSize: "0.86rem", fontWeight: 700, lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {fullName}
+                  </Typography>
+                  <Typography sx={{ fontSize: "0.72rem", lineHeight: 1.2, opacity: 0.85, whiteSpace: "nowrap", textTransform: "capitalize" }}>
+                    {greeting.label} · {(user?.role || "").replaceAll("_", " ")}
+                  </Typography>
+                </Box>
+                <Button variant="contained" color="inherit" onClick={logout} sx={{ color: "var(--portal-header)", fontWeight: 700, minWidth: 0, px: 1.4, ml: 0.5, fontSize: 13, borderRadius: 2 }}>
                   Logout
                 </Button>
               </Box>
