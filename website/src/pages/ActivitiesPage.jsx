@@ -2,22 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 
 import PhotoLightbox from "../components/PhotoLightbox";
 import { useSite } from "../context/SiteContext";
-import { itemImages } from "../utils/media";
+import { activityFrames } from "../utils/media";
 
 const SLIDE_MS = 4200;
-
-const framesFor = (rows) =>
-  rows.flatMap((item) => {
-    const photos = itemImages(item);
-    const slides = photos.length ? photos : [""];
-    return slides.map((url, index) => ({
-      key: `${item.id}-${index}`,
-      url,
-      item,
-      count: slides.length,
-      index,
-    }));
-  });
 
 const ActivitiesPage = () => {
   const { site } = useSite();
@@ -32,7 +19,7 @@ const ActivitiesPage = () => {
     () => rows.filter((item) => semester === "All" || item.semester === semester),
     [rows, semester]
   );
-  const frames = useMemo(() => framesFor(visible), [visible]);
+  const frames = useMemo(() => activityFrames(visible), [visible]);
   const frame = frames[frameIndex] || null;
 
   useEffect(() => {

@@ -3,6 +3,23 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 
 import { useSite } from "../context/SiteContext";
 
+const NewsTicker = ({ items }) => {
+  if (!items.length) return null;
+  const loop = [...items, ...items];
+  return (
+    <div className="news-ticker">
+      <div className="news-track">
+        {loop.map((item, index) => (
+          <Link key={`${item.id}-${index}`} to={`/announcements/${item.id}`}>
+            <strong>News</strong>
+            {item.title}
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 const PRIMARY_PATHS = ["/", "/about", "/programs", "/admissions", "/teachers", "/students", "/activities", "/gallery", "/contact"];
 
 const SiteLayout = () => {
@@ -11,6 +28,7 @@ const SiteLayout = () => {
   const nav = site.nav || [];
   const primary = nav.filter((item) => PRIMARY_PATHS.includes(item.path));
   const more = nav.filter((item) => !PRIMARY_PATHS.includes(item.path));
+  const news = site.page_flags?.announcements === false ? [] : (site.announcements || []).slice(0, 8);
 
   return (
     <div className="site-shell">
@@ -63,6 +81,7 @@ const SiteLayout = () => {
           </nav>
         </div>
       </header>
+      {loading ? null : <NewsTicker items={news} />}
       <main className="site-main">{loading ? <div className="site-wrap site-loading">Loading…</div> : <Outlet />}</main>
       <footer className="site-footer">
         <div className="site-wrap site-footer-grid">

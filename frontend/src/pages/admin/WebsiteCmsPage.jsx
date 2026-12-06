@@ -1,6 +1,6 @@
 import LanguageRoundedIcon from "@mui/icons-material/LanguageRounded";
 import SaveRoundedIcon from "@mui/icons-material/SaveRounded";
-import { Alert, Box, Button, FormControlLabel, Paper, Stack, Switch, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Chip, FormControlLabel, Paper, Stack, Switch, TextField, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 
 import api from "../../api/client";
@@ -64,22 +64,41 @@ const Panel = ({ title, hint, children }) => (
   </Paper>
 );
 
-const PublishedList = ({ rows, titleOf, imageOf, onRemove }) => (
-  <Stack spacing={0.8}>
-    {!rows.length ? <Typography color="text.secondary">Nothing published yet.</Typography> : null}
-    {rows.map((item) => (
-      <Stack key={item.id} direction="row" spacing={1} alignItems="center" sx={{ p: 1, border: "1px solid #e2e8f0", borderRadius: 1.5 }}>
-        {imageOf?.(item) ? (
-          <Box component="img" src={imageOf(item)} alt="" sx={{ width: 52, height: 52, objectFit: "cover", borderRadius: 1 }} />
-        ) : null}
-        <Typography sx={{ flex: 1, minWidth: 0 }}>{titleOf(item)}</Typography>
-        <Button size="small" color="error" onClick={() => onRemove(item.id)}>
-          Remove
-        </Button>
-      </Stack>
-    ))}
-  </Stack>
-);
+const PublishedList = ({ rows, titleOf, imageOf, onRemove, onEdit, onToggle }) => {
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const visible = needle ? rows.filter((item) => titleOf(item).toLowerCase().includes(needle)) : rows;
+  return (
+    <Stack spacing={0.8}>
+      <TextField size="small" label={`Search ${rows.length}`} value={query} onChange={(e) => setQuery(e.target.value)} />
+      {!visible.length ? <Typography color="text.secondary">{rows.length ? "No matches." : "Nothing published yet."}</Typography> : null}
+      {visible.map((item) => (
+        <Stack key={item.id} direction="row" spacing={1} alignItems="center" sx={{ p: 1, border: "1px solid #e2e8f0", borderRadius: 1.5 }}>
+          {imageOf?.(item) ? (
+            <Box component="img" src={imageOf(item)} alt="" sx={{ width: 52, height: 52, objectFit: "cover", borderRadius: 1 }} />
+          ) : null}
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography sx={{ overflow: "hidden", textOverflow: "ellipsis" }}>{titleOf(item)}</Typography>
+            <Chip size="small" label={item.published === false ? "Hidden" : "Live"} color={item.published === false ? "default" : "success"} sx={{ mt: 0.4, height: 20 }} />
+          </Box>
+          {onEdit ? (
+            <Button size="small" onClick={() => onEdit(item)}>
+              Edit
+            </Button>
+          ) : null}
+          {onToggle ? (
+            <Button size="small" onClick={() => onToggle(item)}>
+              {item.published === false ? "Show" : "Hide"}
+            </Button>
+          ) : null}
+          <Button size="small" color="error" onClick={() => onRemove(item.id)}>
+            Remove
+          </Button>
+        </Stack>
+      ))}
+    </Stack>
+  );
+};
 
 const WebsiteCmsPage = () => {
   const { notify } = useUi();
@@ -105,6 +124,7 @@ const WebsiteCmsPage = () => {
   const [student, setStudent] = useState(emptyStudent);
   const [activity, setActivity] = useState(emptyActivity);
   const [reply, setReply] = useState({});
+  const [pageQuery, setPageQuery] = useState("");
   const [busy, setBusy] = useState("");
 
   const load = async () => {
@@ -168,10 +188,26 @@ const WebsiteCmsPage = () => {
   const createRow = async (endpoint, payload, reset, ok = "Published on the website") => {
     setBusy("save");
     try {
-      await api.post(endpoint, payload);
+      const { id, published_at, created_at, source_user, images, ...body } = payload;
+      if (id) await api.patch(`${endpoint}${id}/`, body);
+      else await api.post(endpoint, body);
       reset();
       await load();
       notify(ok);
+    } catch (err) {
+      notify(extractApiErrorMessage(err), "error");
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const togglePublished = async (endpoint, item) => {
+    const show = item.published === false;
+    setBusy("save");
+    try {
+      await api.patch(`${endpoint}${item.id}/`, { published: show });
+      await load();
+      notify(show ? "Shown on the website" : "Hidden from the website");
     } catch (err) {
       notify(extractApiErrorMessage(err), "error");
     } finally {
@@ -216,7 +252,7 @@ const WebsiteCmsPage = () => {
       ENDPOINTS.websiteActivities,
       { ...activity, ...media, posted_on: activity.posted_on || new Date().toISOString().slice(0, 10) },
       () => setActivity(emptyActivity),
-      "Activity published on the website"
+      activity.id ? "Activity updated" : "Activity published on the website"
     );
   };
 
@@ -226,10 +262,23 @@ const WebsiteCmsPage = () => {
       return;
     }
     const media = coverAndExtras(announcementImages);
-    return createRow(ENDPOINTS.websiteAnnouncements, { ...announcement, ...media }, () => setAnnouncement(emptyAnnouncement), "Announcement published");
+    return createRow(
+      ENDPOINTS.websiteAnnouncements,
+      { ...announcement, ...media },
+      () => setAnnouncement(emptyAnnouncement),
+      announcement.id ? "Announcement updated" : "Announcement published"
+    );
   };
 
   const publishGallery = async (files) => {
+    if (photo.id && !files?.length) {
+      return createRow(
+        ENDPOINTS.websiteGallery,
+        { id: photo.id, title: photo.title, album: photo.album || "Campus", image_url: photo.image_url, published: photo.published !== false },
+        () => setPhoto(emptyGallery),
+        "Photo updated"
+      );
+    }
     const uploaded = files?.length ? await pickFiles(files, () => {}) : [];
     const urls = mergeUploadedUrls([photo.image_url], uploaded);
     if (!urls.length) {
@@ -245,6 +294,21 @@ const WebsiteCmsPage = () => {
   };
 
   const publishDownloads = async (files) => {
+    if (download.id && !files?.length) {
+      return createRow(
+        ENDPOINTS.websiteDownloads,
+        {
+          id: download.id,
+          title: download.title,
+          description: download.description,
+          file_url: download.file_url,
+          original_name: download.original_name || "",
+          published: download.published !== false,
+        },
+        () => setDownload(emptyDownload),
+        "Download updated"
+      );
+    }
     const list = Array.from(files || []);
     const uploaded = list.length ? await pickFiles(list, () => {}) : [];
     const urls = mergeUploadedUrls([download.file_url], uploaded);
@@ -313,14 +377,19 @@ const WebsiteCmsPage = () => {
       icon={<LanguageRoundedIcon />}
       subtitle="Brand, pages, and campus content for the public website."
       actions={
-        <Button variant="contained" startIcon={<SaveRoundedIcon />} onClick={saveSettings} disabled={Boolean(busy)}>
-          Save website
-        </Button>
+        <Stack direction="row" spacing={1}>
+          <Button variant="outlined" href="/" target="_blank" rel="noreferrer">
+            View website
+          </Button>
+          <Button variant="contained" startIcon={<SaveRoundedIcon />} onClick={saveSettings} disabled={Boolean(busy)}>
+            Save website
+          </Button>
+        </Stack>
       }
     >
       <Stack spacing={1.3}>
         <Alert severity="info" sx={{ py: 0.4 }}>
-          Save website updates brand, colours, pages, and login. Activities, gallery, and downloads go live when you publish them — you can select multiple files at once.
+          Save website updates brand, colours, pages, and login. Published activities float full-size on the homepage as soon as the site opens. Hide keeps a post off the site without deleting it. Edit loads it back into the form.
         </Alert>
         <CompactTabs value={tab} onChange={setTab} tabs={TABS} />
 
@@ -381,7 +450,8 @@ const WebsiteCmsPage = () => {
         {tab === "pages" ? (
           <Stack spacing={1.2}>
             <Typography color="text.secondary">Switch a page off to hide it from the public menu. Home stays on.</Typography>
-            {catalog.map((item) => {
+            <TextField size="small" label="Find a page" value={pageQuery} onChange={(e) => setPageQuery(e.target.value)} />
+            {catalog.filter((item) => item.label.toLowerCase().includes(pageQuery.trim().toLowerCase())).map((item) => {
               const page = pages[item.key] || {};
               return (
                 <Panel key={item.key} title={item.label}>
@@ -443,12 +513,22 @@ const WebsiteCmsPage = () => {
                 busy={busy === "upload"}
                 onPick={(files) => pickFiles(files, (urls) => setTeacher((prev) => ({ ...prev, photo_url: urls[0] || "" })))}
               />
-              <Button variant="contained" disabled={Boolean(busy)} onClick={() => createRow(ENDPOINTS.websiteTeachers, teacher, () => setTeacher(emptyTeacher))} sx={{ alignSelf: "flex-start" }}>
-                Add faculty
-              </Button>
+              <Stack direction="row" spacing={1}>
+                <Button variant="contained" disabled={Boolean(busy)} onClick={() => createRow(ENDPOINTS.websiteTeachers, teacher, () => setTeacher(emptyTeacher), teacher.id ? "Faculty updated" : "Published on the website")} sx={{ alignSelf: "flex-start" }}>
+                  {teacher.id ? "Update faculty" : "Add faculty"}
+                </Button>
+                {teacher.id ? <Button onClick={() => setTeacher(emptyTeacher)}>Cancel</Button> : null}
+              </Stack>
             </Panel>
             <Panel title="Published faculty">
-              <PublishedList rows={lists.teachers} titleOf={(item) => `${item.name} · ${item.degrees || item.designation || ""}`} imageOf={(item) => item.photo_url} onRemove={(id) => removeRow(ENDPOINTS.websiteTeachers, id)} />
+              <PublishedList
+                rows={lists.teachers}
+                titleOf={(item) => `${item.name} · ${item.degrees || item.designation || ""}`}
+                imageOf={(item) => item.photo_url}
+                onEdit={setTeacher}
+                onToggle={(item) => togglePublished(ENDPOINTS.websiteTeachers, item)}
+                onRemove={(id) => removeRow(ENDPOINTS.websiteTeachers, id)}
+              />
             </Panel>
           </Stack>
         ) : null}
@@ -469,12 +549,22 @@ const WebsiteCmsPage = () => {
                 busy={busy === "upload"}
                 onPick={(files) => pickFiles(files, (urls) => setAlumnus((prev) => ({ ...prev, photo_url: urls[0] || "" })))}
               />
-              <Button variant="contained" disabled={Boolean(busy)} onClick={() => createRow(ENDPOINTS.websiteAlumni, alumnus, () => setAlumnus(emptyAlumni))} sx={{ alignSelf: "flex-start" }}>
-                Add alumnus
-              </Button>
+              <Stack direction="row" spacing={1}>
+                <Button variant="contained" disabled={Boolean(busy)} onClick={() => createRow(ENDPOINTS.websiteAlumni, alumnus, () => setAlumnus(emptyAlumni), alumnus.id ? "Alumnus updated" : "Published on the website")} sx={{ alignSelf: "flex-start" }}>
+                  {alumnus.id ? "Update alumnus" : "Add alumnus"}
+                </Button>
+                {alumnus.id ? <Button onClick={() => setAlumnus(emptyAlumni)}>Cancel</Button> : null}
+              </Stack>
             </Panel>
             <Panel title="Published alumni">
-              <PublishedList rows={lists.alumni} titleOf={(item) => `${item.name} · ${item.batch || ""}`} imageOf={(item) => item.photo_url} onRemove={(id) => removeRow(ENDPOINTS.websiteAlumni, id)} />
+              <PublishedList
+                rows={lists.alumni}
+                titleOf={(item) => `${item.name} · ${item.batch || ""}`}
+                imageOf={(item) => item.photo_url}
+                onEdit={setAlumnus}
+                onToggle={(item) => togglePublished(ENDPOINTS.websiteAlumni, item)}
+                onRemove={(id) => removeRow(ENDPOINTS.websiteAlumni, id)}
+              />
             </Panel>
           </Stack>
         ) : null}
@@ -498,12 +588,22 @@ const WebsiteCmsPage = () => {
                 busy={busy === "upload"}
                 onPick={(files) => pickFiles(files, (urls) => setResult((prev) => ({ ...prev, photo_url: urls[0] || "" })))}
               />
-              <Button variant="contained" disabled={Boolean(busy)} onClick={() => createRow(ENDPOINTS.websiteResults, result, () => setResult(emptyResult))} sx={{ alignSelf: "flex-start" }}>
-                Add result
-              </Button>
+              <Stack direction="row" spacing={1}>
+                <Button variant="contained" disabled={Boolean(busy)} onClick={() => createRow(ENDPOINTS.websiteResults, result, () => setResult(emptyResult), result.id ? "Result updated" : "Published on the website")} sx={{ alignSelf: "flex-start" }}>
+                  {result.id ? "Update result" : "Add result"}
+                </Button>
+                {result.id ? <Button onClick={() => setResult(emptyResult)}>Cancel</Button> : null}
+              </Stack>
             </Panel>
             <Panel title="Published results">
-              <PublishedList rows={lists.results} titleOf={(item) => `${item.student_name} · ${item.roll_no}`} imageOf={(item) => item.photo_url} onRemove={(id) => removeRow(ENDPOINTS.websiteResults, id)} />
+              <PublishedList
+                rows={lists.results}
+                titleOf={(item) => `${item.student_name} · ${item.roll_no}`}
+                imageOf={(item) => item.photo_url}
+                onEdit={setResult}
+                onToggle={(item) => togglePublished(ENDPOINTS.websiteResults, item)}
+                onRemove={(id) => removeRow(ENDPOINTS.websiteResults, id)}
+              />
             </Panel>
           </Stack>
         ) : null}
@@ -527,19 +627,29 @@ const WebsiteCmsPage = () => {
                 busy={busy === "upload"}
                 onPick={(files) => pickFiles(files, (urls) => setStudent((prev) => ({ ...prev, photo_url: urls[0] || "" })))}
               />
-              <Button variant="contained" disabled={Boolean(busy)} onClick={() => createRow(ENDPOINTS.websiteStudents, student, () => setStudent(emptyStudent))} sx={{ alignSelf: "flex-start" }}>
-                Add student
-              </Button>
+              <Stack direction="row" spacing={1}>
+                <Button variant="contained" disabled={Boolean(busy)} onClick={() => createRow(ENDPOINTS.websiteStudents, student, () => setStudent(emptyStudent), student.id ? "Student updated" : "Published on the website")} sx={{ alignSelf: "flex-start" }}>
+                  {student.id ? "Update student" : "Add student"}
+                </Button>
+                {student.id ? <Button onClick={() => setStudent(emptyStudent)}>Cancel</Button> : null}
+              </Stack>
             </Panel>
             <Panel title="CMS student profiles">
-              <PublishedList rows={lists.students} titleOf={(item) => `${item.name} · ${item.roll_no}`} imageOf={(item) => item.photo_url} onRemove={(id) => removeRow(ENDPOINTS.websiteStudents, id)} />
+              <PublishedList
+                rows={lists.students}
+                titleOf={(item) => `${item.name} · ${item.roll_no}`}
+                imageOf={(item) => item.photo_url}
+                onEdit={(item) => setStudent({ ...emptyStudent, ...item })}
+                onToggle={(item) => togglePublished(ENDPOINTS.websiteStudents, item)}
+                onRemove={(id) => removeRow(ENDPOINTS.websiteStudents, id)}
+              />
             </Panel>
           </Stack>
         ) : null}
 
         {tab === "activities" ? (
           <Stack direction={{ xs: "column", md: "row" }} spacing={1.2}>
-            <Panel title="Publish activity" hint="Select several photos together. They stay with this one post on the website.">
+            <Panel title={activity.id ? "Edit activity" : "Publish activity"} hint="Photos on a published activity float full-size across the homepage, then play on the Activities page.">
               <TextField size="small" label="Title" value={activity.title} onChange={(e) => setActivity({ ...activity, title: e.target.value })} />
               <TextField size="small" type="date" label="Date" InputLabelProps={{ shrink: true }} value={activity.posted_on} onChange={(e) => setActivity({ ...activity, posted_on: e.target.value })} />
               <TextField size="small" label="Semester (optional)" value={activity.semester} onChange={(e) => setActivity({ ...activity, semester: e.target.value })} />
@@ -552,15 +662,20 @@ const WebsiteCmsPage = () => {
                 busy={busy === "upload"}
                 onPick={(files) => pickFiles(files, (urls) => setActivity((prev) => ({ ...prev, ...coverAndExtras(mergeUploadedUrls([prev.image_url], [...(prev.image_urls || []), ...urls])) })))}
               />
-              <Button variant="contained" disabled={Boolean(busy)} onClick={publishActivity} sx={{ alignSelf: "flex-start" }}>
-                Publish activity
-              </Button>
+              <Stack direction="row" spacing={1}>
+                <Button variant="contained" disabled={Boolean(busy)} onClick={publishActivity} sx={{ alignSelf: "flex-start" }}>
+                  {activity.id ? "Update activity" : "Publish activity"}
+                </Button>
+                {activity.id ? <Button onClick={() => setActivity(emptyActivity)}>Cancel</Button> : null}
+              </Stack>
             </Panel>
             <Panel title="Published activities">
               <PublishedList
                 rows={lists.activities}
-                titleOf={(item) => `${item.posted_on} · ${item.title}`}
+                titleOf={(item) => `${item.posted_on || ""} · ${item.title}`}
                 imageOf={(item) => item.image_url || item.image_urls?.[0]}
+                onEdit={(item) => setActivity({ ...emptyActivity, ...item, image_urls: item.image_urls || [], posted_on: item.posted_on || "" })}
+                onToggle={(item) => togglePublished(ENDPOINTS.websiteActivities, item)}
                 onRemove={(id) => removeRow(ENDPOINTS.websiteActivities, id)}
               />
             </Panel>
@@ -580,12 +695,22 @@ const WebsiteCmsPage = () => {
                 busy={busy === "upload"}
                 onPick={(files) => pickFiles(files, (urls) => setAnnouncement((prev) => ({ ...prev, ...coverAndExtras(mergeUploadedUrls([prev.image_url], [...(prev.image_urls || []), ...urls])) })))}
               />
-              <Button variant="contained" disabled={Boolean(busy)} onClick={publishAnnouncement} sx={{ alignSelf: "flex-start" }}>
-                Publish
-              </Button>
+              <Stack direction="row" spacing={1}>
+                <Button variant="contained" disabled={Boolean(busy)} onClick={publishAnnouncement} sx={{ alignSelf: "flex-start" }}>
+                  {announcement.id ? "Update announcement" : "Publish"}
+                </Button>
+                {announcement.id ? <Button onClick={() => setAnnouncement(emptyAnnouncement)}>Cancel</Button> : null}
+              </Stack>
             </Panel>
             <Panel title="Published announcements">
-              <PublishedList rows={lists.announcements} titleOf={(item) => item.title} imageOf={(item) => item.image_url} onRemove={(id) => removeRow(ENDPOINTS.websiteAnnouncements, id)} />
+              <PublishedList
+                rows={lists.announcements}
+                titleOf={(item) => item.title}
+                imageOf={(item) => item.image_url}
+                onEdit={(item) => setAnnouncement({ ...emptyAnnouncement, ...item, image_urls: item.image_urls || [] })}
+                onToggle={(item) => togglePublished(ENDPOINTS.websiteAnnouncements, item)}
+                onRemove={(id) => removeRow(ENDPOINTS.websiteAnnouncements, id)}
+              />
             </Panel>
           </Stack>
         ) : null}
@@ -602,12 +727,22 @@ const WebsiteCmsPage = () => {
                 busy={busy === "upload"}
                 onPick={(files) => publishGallery(files)}
               />
-              <Button variant="contained" disabled={Boolean(busy)} onClick={() => publishGallery()} sx={{ alignSelf: "flex-start" }}>
-                Add photo
-              </Button>
+              <Stack direction="row" spacing={1}>
+                <Button variant="contained" disabled={Boolean(busy)} onClick={() => publishGallery()} sx={{ alignSelf: "flex-start" }}>
+                  {photo.id ? "Update photo" : "Add photo"}
+                </Button>
+                {photo.id ? <Button onClick={() => setPhoto(emptyGallery)}>Cancel</Button> : null}
+              </Stack>
             </Panel>
             <Panel title="Published gallery">
-              <PublishedList rows={lists.gallery} titleOf={(item) => `${item.album} · ${item.title || "Photo"}`} imageOf={(item) => item.image_url} onRemove={(id) => removeRow(ENDPOINTS.websiteGallery, id)} />
+              <PublishedList
+                rows={lists.gallery}
+                titleOf={(item) => `${item.album} · ${item.title || "Photo"}`}
+                imageOf={(item) => item.image_url}
+                onEdit={(item) => setPhoto({ ...emptyGallery, ...item })}
+                onToggle={(item) => togglePublished(ENDPOINTS.websiteGallery, item)}
+                onRemove={(id) => removeRow(ENDPOINTS.websiteGallery, id)}
+              />
             </Panel>
           </Stack>
         ) : null}
@@ -625,12 +760,21 @@ const WebsiteCmsPage = () => {
                 busy={busy === "upload"}
                 onPick={(files) => publishDownloads(files)}
               />
-              <Button variant="contained" disabled={Boolean(busy)} onClick={() => publishDownloads()} sx={{ alignSelf: "flex-start" }}>
-                Add download
-              </Button>
+              <Stack direction="row" spacing={1}>
+                <Button variant="contained" disabled={Boolean(busy)} onClick={() => publishDownloads()} sx={{ alignSelf: "flex-start" }}>
+                  {download.id ? "Update download" : "Add download"}
+                </Button>
+                {download.id ? <Button onClick={() => setDownload(emptyDownload)}>Cancel</Button> : null}
+              </Stack>
             </Panel>
             <Panel title="Published downloads">
-              <PublishedList rows={lists.downloads} titleOf={(item) => item.title} onRemove={(id) => removeRow(ENDPOINTS.websiteDownloads, id)} />
+              <PublishedList
+                rows={lists.downloads}
+                titleOf={(item) => item.title}
+                onEdit={(item) => setDownload({ ...emptyDownload, ...item })}
+                onToggle={(item) => togglePublished(ENDPOINTS.websiteDownloads, item)}
+                onRemove={(id) => removeRow(ENDPOINTS.websiteDownloads, id)}
+              />
             </Panel>
           </Stack>
         ) : null}
@@ -638,6 +782,7 @@ const WebsiteCmsPage = () => {
         {tab === "inquiries" ? (
           <Stack spacing={1.2}>
             <Typography color="text.secondary">Public Contact form messages land here and in Messages. Reply emails the visitor.</Typography>
+            {!lists.inquiries.length ? <Typography color="text.secondary">No enquiries yet.</Typography> : null}
             {lists.inquiries.map((item) => (
               <Panel key={item.id} title={`${item.name} · ${item.email} · ${item.status}`}>
                 <Typography variant="body2">{item.subject}</Typography>
@@ -648,9 +793,14 @@ const WebsiteCmsPage = () => {
                   </Typography>
                 ) : null}
                 <TextField size="small" multiline minRows={2} label="Reply" value={reply[item.id] || ""} onChange={(e) => setReply((prev) => ({ ...prev, [item.id]: e.target.value }))} />
-                <Button size="small" variant="contained" onClick={() => sendReply(item.id)} sx={{ alignSelf: "flex-start" }}>
-                  Send reply
-                </Button>
+                <Stack direction="row" spacing={1}>
+                  <Button size="small" variant="contained" onClick={() => sendReply(item.id)}>
+                    Send reply
+                  </Button>
+                  <Button size="small" color="error" onClick={() => removeRow(ENDPOINTS.websiteInquiries, item.id)}>
+                    Remove
+                  </Button>
+                </Stack>
               </Panel>
             ))}
           </Stack>

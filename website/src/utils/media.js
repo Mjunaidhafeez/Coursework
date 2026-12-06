@@ -10,6 +10,28 @@ export const campusPhotoUrls = (site, lead, limit = 8) => {
   return urls.slice(0, limit);
 };
 
+export const activityFrames = (rows = []) =>
+  rows.flatMap((item) => {
+    const photos = itemImages(item);
+    const slides = photos.length ? photos : [""];
+    return slides.map((url, index) => ({
+      key: `${item.id}-${index}`,
+      url,
+      item,
+      count: slides.length,
+      index,
+    }));
+  });
+
+export const activityPhotoSlides = (rows, limit = 60) =>
+  activityFrames(rows)
+    .filter((frame) => frame.url)
+    .slice(0, limit)
+    .map((frame) => ({
+      url: frame.url,
+      label: frame.item?.title || "",
+    }));
+
 export const itemImages = (item) => {
   const urls = [];
   const push = (url) => {

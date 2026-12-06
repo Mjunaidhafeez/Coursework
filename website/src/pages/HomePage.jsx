@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import PhotoLightbox from "../components/PhotoLightbox";
 import PhotoStage from "../components/PhotoStage";
 import { useSite } from "../context/SiteContext";
-import { campusPhotoUrls, itemImages } from "../utils/media";
+import { activityPhotoSlides, campusPhotoUrls, itemImages } from "../utils/media";
 
 const HomePage = () => {
   const { site } = useSite();
@@ -16,12 +16,20 @@ const HomePage = () => {
   const flags = site.page_flags || {};
   const counts = site.counts || {};
   const [photo, setPhoto] = useState(null);
-  const backdrop = useMemo(() => campusPhotoUrls(site, home.background_url), [site, home.background_url]);
+  const activitySlides = useMemo(
+    () => (flags.activities === false ? [] : activityPhotoSlides(site.activities)),
+    [flags.activities, site.activities]
+  );
+  const campusSlides = useMemo(
+    () => campusPhotoUrls(site, home.background_url).map((url) => ({ url })),
+    [site, home.background_url]
+  );
+  const backdrop = activitySlides.length ? activitySlides : campusSlides;
 
   return (
     <div>
-      <section className="site-hero">
-        <PhotoStage photos={backdrop} />
+      <section className={activitySlides.length ? "site-hero is-film" : "site-hero"}>
+        <PhotoStage slides={backdrop} soft={Boolean(activitySlides.length)} liveTo="/activities" />
         <div className="site-wrap hero-copy">
           <p className="eyebrow">{site.tagline}</p>
           <h1>{home.hero_title || site.site_name}</h1>
